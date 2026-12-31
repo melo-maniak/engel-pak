@@ -1,0 +1,31 @@
+/* Paper is white, ink is black, every colour on the page comes from his paintings. Jost: the letters of 1927, when he painted in Montparnasse. */
+@font-face{font-family:Jost;src:url(Jost.ttf);font-weight:100 900;font-display:swap}
+:root{--ink:#0d0c0c;--paper:#fbfbfa;--edge:clamp(20px,5vw,84px)}
+body{font:400 clamp(1.06rem,.96rem + .42vw,1.36rem)/1.55 Jost,"Century Gothic",sans-serif;color:var(--ink)}
+#c{z-index:0;pointer-events:none}#thread{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none}
+#story,#story,#fall{position:relative}
+#wall{position:absolute;left:0;right:0}#stage{position:sticky;top:0;height:100vh;overflow:hidden}
+.col{position:absolute;top:0;width:17vw}.col img{position:absolute;top:0;left:0;width:100%;height:auto;will-change:transform}
+.c0{left:-2.2vw}.c1{left:16.2vw}.c2{right:16.2vw}.c3{right:-2.2vw}
+/* the dates stand in front of the drop: white, turned over by what is behind them, so black on paper and white on ink */
+#dates{position:fixed;inset:0;overflow:hidden;pointer-events:none;color:#fff;mix-blend-mode:difference}
+.date{position:absolute;top:0;left:32.6vw;right:32.6vw;text-align:center;will-change:transform}
+.date b{display:block;font-weight:500;font-size:14.5vw;line-height:.8;letter-spacing:-.035em}.date p{margin:1.1em auto 0;max-width:19ch;font-size:1.12em;line-height:1.35;text-wrap:balance}
+/* the banner: a thin strip of off-white paper, his name, his numbers */
+#chapters{color:#0d0c0c;position:fixed;z-index:3;left:0;right:0;top:0;height:42px;padding:0 var(--edge);display:flex;align-items:center;gap:clamp(18px,3vw,46px);background:#f7f5eff2;transform:translateY(-102%);transition:transform .9s cubic-bezier(.2,.75,.2,1)}
+body.open #chapters,body.gone #chapters{transform:none}
+#chapters a{display:block;color:inherit;text-decoration:none}#chapters img{display:block;width:auto}
+#chapters .home{padding:8px 0}#chapters .home img{height:22px}
+.nums{display:flex}.nums a{padding:13px clamp(7px,.8vw,13px);opacity:.42;transition:opacity .3s}#chapters .nums img{height:15px}
+.nums a:hover,.nums a[aria-current]{opacity:1}
+.now{font-size:.95rem}
+#chapters #again{position:static;margin-left:auto;padding:6px 0;background:none;font:400 .95rem/1 Jost,sans-serif;color:inherit;opacity:.62;pointer-events:auto;transition:opacity .3s}#chapters #again:hover{opacity:1}
+#chapters :focus-visible{outline:1.5px solid currentColor;outline-offset:3px}
+#hint{position:fixed;z-index:2;left:50%;bottom:22px;transform:translateX(-50%);background:#f7f5eff2;padding:.3rem .9rem;font-size:.95rem;opacity:0;transition:opacity .6s;pointer-events:none}
+body.open #hint{opacity:1}body.gone #hint{opacity:0}
+@media(max-width:760px){
+ .c0,.c3{display:none}.col{width:27vw}.c1{left:-3vw}.c2{right:-3vw}.date{left:25vw;right:25vw}.date b{font-size:19vw}.date p{font-size:.95rem}
+ #chapters{gap:14px;padding:0 14px}.now{display:none}#chapters .home img{height:17px}.nums a{padding:13px 6px}#chapters .nums img{height:13px}#chapters #again{font-size:0}#chapters #again::after{content:"Revoir";font-size:.9rem}
+}
+@media(prefers-reduced-motion:reduce){#hint,#chapters{transition:none}}
+body{background:none}   /* so the colour that runs out of the paintings is seen */
