@@ -48,11 +48,13 @@ dl{margin:0}dl>div{display:grid;grid-template-columns:7.2rem 1fr;gap:1rem;paddin
 .lids{height:260vh;color:#ffe9c9}.lids canvas{position:absolute;inset:0;width:100%;height:100%}.lids .says{position:absolute;left:50%;transform:translateX(-50%);bottom:11vh;width:min(86vw,46rem);text-align:center}.lids .says figcaption{margin-inline:auto}
 .points3 .two>div{gap:7vh}.points3 .two>div .work{width:min(70%,40vh)}
 /* VI: light */
-.night{padding:12vh 0 10vh}.night>div{min-height:92vh;display:flex;justify-content:center;align-items:center;gap:clamp(90px,11vw,190px)}.night .work img{height:min(70vh,46vw);width:auto}.night .solo .work img{height:84vh}.night .work span{color:#f3efe4}
+.night{padding:12vh 0 10vh}.night>div{min-height:92vh;display:flex;justify-content:center;align-items:center;gap:clamp(90px,11vw,190px)}.night .work img{height:min(70vh,46vw);width:auto}.night .solo{margin:15vh 0 17vh}.night .solo .work img{height:80vh}.night .work span{color:#f3efe4}
 .glass{height:300vh;color:#f3efe4}.window{position:absolute;left:50%;top:50%;height:80vh;aspect-ratio:.6627;transform:translate(-50%,-50%)}.window img{position:absolute;inset:0;width:100%;height:100%}.window .pane{filter:brightness(.42) saturate(.8)}.window .lit{filter:brightness(1.22) saturate(1.2)}.window .halo{inset:-62.5% -94%;width:288%;height:225%;max-width:none;-webkit-mask-image:radial-gradient(closest-side,#000 55%,#0000);mask-image:radial-gradient(closest-side,#000 55%,#0000)}
 .glass .says{position:absolute;left:var(--edge);bottom:9vh;width:min(25vw,25rem)}
 .last{display:grid;justify-items:center;gap:5vh;padding-top:24vh}.last>p,.last .says{max-width:36rem;width:100%}.last .says blockquote{font-size:clamp(1.9rem,3.8vw,3.9rem);line-height:1.1}
-#musees .two{align-items:start;margin-top:8vh;grid-template-columns:1fr 1fr;max-width:none}#musees .two>div{display:block;max-width:none}#musees h2,.contact h2{font-weight:500;font-size:clamp(2.9rem,6.5vw,7rem);line-height:.95;letter-spacing:-.025em;margin:0}
+#musees .two,#livres .two{align-items:start;margin-top:8vh;grid-template-columns:1fr 1fr;max-width:none}#musees .two>div,#livres .two>div{display:block;max-width:none}#musees h2,#livres h2,.contact h2{font-weight:500;font-size:clamp(2.9rem,6.5vw,7rem);line-height:.95;letter-spacing:-.025em;margin:0}
+.band+.band{margin-top:clamp(12px,1.3vw,22px)}#livres a{color:inherit;text-underline-offset:.18em;white-space:nowrap}
+details{margin-top:9vh}summary{width:max-content;cursor:pointer;font-weight:500;font-size:1.25rem;list-style:none;border-bottom:1.5px solid;padding-bottom:.1em}summary::-webkit-details-marker{display:none}summary:focus-visible{outline:2px solid;outline-offset:5px}.years{columns:2;column-gap:clamp(110px,13vw,230px);margin-top:6vh}.years>div{break-inside:avoid;margin-bottom:5vh}.years h3{font-weight:500;font-size:1.25rem;margin:0 0 .6em}.years ul{list-style:none;margin:0;padding:0;font-size:1rem;line-height:1.4}.years li{padding:.35em 0}.years b{font-weight:500}
 .all{padding-left:0;padding-right:0}.all>h2,.all>p,.all>h3{margin-left:var(--edge);margin-right:var(--edge)}.all h2{margin-bottom:.35em}.all>p{max-width:40ch}.all>h3{font-size:1.15rem;margin-top:7vh;margin-bottom:1rem}
 .band{overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none}.band:active{cursor:grabbing}.run{display:flex;width:max-content;will-change:transform}.band .work{flex:none;cursor:inherit;padding-right:clamp(12px,1.3vw,22px)}.band .work img{height:clamp(150px,27vh,280px);width:auto;-webkit-user-drag:none}
 .contact{padding-top:12vh}.contact p{max-width:34ch;margin-top:1.4em}.contact a{color:inherit;text-underline-offset:.18em}.contact .mail{font-weight:500;font-size:clamp(1.5rem,3vw,3rem)}
@@ -62,15 +64,16 @@ footer{margin-top:16vh;font-size:.95rem;line-height:1.5}footer p{max-width:62ch!
 #large button{font:500 1.05rem/1 Jost,sans-serif;color:inherit;background:none;border:0;border-bottom:1.5px solid;padding:.7rem .1rem;cursor:pointer}#large button:focus-visible{outline:2px solid;outline-offset:4px}
 
 @media(max-width:760px){
+ .years{columns:1}
  #story{--edge:26px}.flow{padding:12vh 20px 12vh 40px}.cut{padding-top:calc(46px + 10vh)}
- .two,.two.flip,#musees .two{grid-template-columns:1fr;row-gap:7vh}.two>.work,.two.flip>.work{justify-self:start;width:88%}
+ .two,.two.flip,#musees .two,#livres .two{grid-template-columns:1fr;row-gap:7vh}.two>.work,.two.flip>.work{justify-self:start;width:88%}
  .mots{padding:3vh 20px 14vh 32px}.seuil{display:block}.seuil .photo{width:80%;margin-top:5vh}.seuil .small{margin-top:6vh}dl>div{grid-template-columns:5.6rem 1fr;gap:.7rem}
  .trait{height:250vh}.trait .his{top:auto;bottom:4vh;height:min(50vh,112vw)}.trait.right .his,.trait.left .his{right:auto;left:53%;transform:translateX(-50%)}
  .trait header,.trait.right header,.trait.left header{top:44px;left:36px;right:16px;width:auto;transform:none}.trait h2{font-size:clamp(2.3rem,11vw,3.3rem)}.trait .when{margin:.5em 0 .8em}.trait header p{font-size:1rem;line-height:1.42}
  #story .metro .text,.go{left:calc(36px + var(--bar))}.metro .text{right:18px;top:6vh;max-width:none}.train{gap:14px;bottom:18vh;padding-left:36px}.train .work img{height:42vh}.go{bottom:8vh}
  .hang{padding:9vh 20px 9vh 40px}.hang .row{display:block}.hang .row+.row,.hang .row>div+div{margin-top:10vh}.hang .row>div{justify-content:flex-start!important;gap:16px}.hang .n1 .work{width:86%}.hang .row>div:last-child.n1{justify-content:flex-end!important}
  .colours .sheet .work img{height:auto;width:72vw;max-height:74vh}.seismo .says{top:90px;left:36px;right:18px;max-width:none}
- .night{padding:10vh 0}.night>div{min-height:0;padding:0 14px 12vh 26px;gap:12px}.night .work img{width:100%;height:auto}.night .solo .work img{height:auto;width:100%}.night .solo .work{width:92%}
+ .night{padding:10vh 0}.night>div{min-height:0;padding:0 14px 12vh 26px;gap:12px}.night .work img{width:100%;height:auto}.night .solo{margin:0}.night .solo .work img{height:auto;width:100%}.night .solo .work{width:92%}
  .window{top:40%;height:56vh}.glass .says{left:30px;right:18px;width:auto;bottom:5vh}
- .all{padding-left:0;padding-right:0}.last{justify-items:start}.band .work img{height:21vh}#musees h2,.contact h2{font-size:clamp(2.3rem,11vw,3.3rem)}
+ .all{padding-left:0;padding-right:0}.last{justify-items:start}.band .work img{height:21vh}#musees h2,#livres h2,.contact h2{font-size:clamp(2.3rem,11vw,3.3rem)}
 }
