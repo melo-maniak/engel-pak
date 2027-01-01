@@ -1,4 +1,5 @@
 @font-face{font-family:Abril;src:url(Abril.ttf);font-display:swap}
+@font-face{font-family:bricolage;src:url(ui/bricolage.woff2);font-weight:100 900}@font-face{font-family:gloock;src:url(ui/gloock.woff2);font-weight:100 900}@font-face{font-family:bowlby;src:url(ui/bowlby.woff2);font-weight:100 900}@font-face{font-family:chonburi;src:url(ui/chonburi.woff2);font-weight:100 900}@font-face{font-family:yeseva;src:url(ui/yeseva.woff2);font-weight:100 900}
 /* The life. One face (Jost), one ink, and his colours as paper */
 #story{color:var(--ink);overflow-x:clip}#story>section{position:relative}#story>section:not(#fall){margin-left:var(--bar)}#story strong{font-weight:700}
 #story .stage{position:sticky;top:0;height:100vh;overflow:hidden}
@@ -17,10 +18,17 @@ dl{margin:0}dl>div{display:grid;grid-template-columns:7.2rem 1fr;gap:1rem;paddin
 .two{display:grid;grid-template-columns:5fr 6fr;column-gap:clamp(70px,11vw,190px);align-items:center;max-width:1500px;margin:0 auto}.two.flip{grid-template-columns:6fr 5fr}
 .two>.work{justify-self:end;width:min(100%,56vh)}.two.flip>.work{justify-self:start}.two>.work.wide{width:100%}
 .two>div{display:grid;gap:8vh;max-width:36rem}
-.seuil{padding-top:6vh;padding-bottom:9vh;display:grid;grid-template-columns:5fr 5fr;column-gap:clamp(90px,11vw,190px);align-items:start}
-.seuil .big p{font-weight:500;font-size:clamp(2rem,3.5vw,3.6rem);line-height:1.08;text-wrap:balance}.seuil .photo{width:min(78%,46vh);margin-top:8vh}.seuil .small{padding-top:.4rem;max-width:37rem}.seuil .small p+p{margin-top:.9em}.seuil dl{margin:5vh 0}
-.mots{padding:5vh var(--edge) 22vh}.mots p{display:flex;justify-content:space-between;white-space:nowrap;font:400 5vw/1.25 Abril,Jost,serif}
-.cut{padding-top:calc(70px + 15vh)}.early{padding-bottom:8vh}
+/* the first page about him: a cover */
+.seuil{padding-top:4vh;padding-bottom:10vh;padding-right:0}.cover{position:relative;height:calc(38vw*1.342)}.cover img{position:absolute;right:0;top:0;width:38vw;height:auto}
+.name{position:absolute;left:-.045em;right:0;bottom:.06em;font:400 20vw/.9 Abril,serif;letter-spacing:-.035em;white-space:nowrap}.name i{font-style:normal}.name .on{position:absolute;left:calc(100% - 37.2vw);color:#fbfbfa}
+.deck{font-weight:500;font-size:clamp(1.7rem,3vw,3.1rem);line-height:1.1;max-width:13em;margin-top:7vh!important;text-wrap:balance}.life{margin:-5.4rem 0 0 56%;max-width:31rem;font-size:1.08em}.life p+p{margin-top:1.1em}
+/* the four words: six rows, six kinds of letters, six sizes; they glide past each other */
+.mots{padding:9vh 0 20vh;margin-left:0!important;overflow:hidden}.mots p{white-space:nowrap;line-height:1.12;width:max-content;will-change:transform;animation:glide 60s linear infinite paused}.mots p:nth-child(2n){animation-direction:reverse}.mots.go_on p{animation-play-state:running}@keyframes glide{to{transform:translate3d(-50%,0,0)}}
+.mots .bricolage{font:800 6.4vw/1.16 bricolage;animation-duration:95s}.mots .abril{font:400 11.5vw/1.08 Abril;animation-duration:80s}.mots .gloock{font:400 4.2vw/1.5 gloock;animation-duration:120s}.mots .bowlby{font:400 15vw/1.1 bowlby;animation-duration:110s}.mots .chonburi{font:400 7.4vw/1.3 chonburi;animation-duration:75s}.mots .yeseva{font:400 9.6vw/1.14 yeseva;animation-duration:90s}
+@media(prefers-reduced-motion:reduce){.mots p{animation:none}}
+.early{padding-bottom:8vh}
+/* places and books: a name very large, the facts beside it */
+.places .entry{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(110px,13vw,230px);align-items:end;margin-top:7vh}.places h2+.entry{margin-top:10vh}.places .huge{font:400 clamp(3.2rem,8.6vw,9rem)/.88 Abril,serif;letter-spacing:-.025em}.entry>div{max-width:30rem;padding-bottom:.25rem;line-height:1.42}.places a{color:inherit;text-underline-offset:.18em}
 /* a chapter opens: the line draws one of his drawings */
 .trait{height:270vh}
 .trait .his{position:absolute;top:13vh;height:76vh;width:auto;aspect-ratio:.8}
@@ -52,8 +60,8 @@ dl{margin:0}dl>div{display:grid;grid-template-columns:7.2rem 1fr;gap:1rem;paddin
 .glass{height:300vh;color:#f3efe4}.window{position:absolute;left:50%;top:50%;height:80vh;aspect-ratio:.6627;transform:translate(-50%,-50%)}.window img{position:absolute;inset:0;width:100%;height:100%}.window .pane{filter:brightness(.42) saturate(.8)}.window .lit{filter:brightness(1.22) saturate(1.2)}.window .halo{inset:-62.5% -94%;width:288%;height:225%;max-width:none;-webkit-mask-image:radial-gradient(closest-side,#000 55%,#0000);mask-image:radial-gradient(closest-side,#000 55%,#0000)}
 .glass .says{position:absolute;left:var(--edge);bottom:9vh;width:min(25vw,25rem)}
 .last{display:grid;justify-items:center;gap:5vh;padding-top:24vh}.last>p,.last .says{max-width:36rem;width:100%}.last .says blockquote{font-size:clamp(1.9rem,3.8vw,3.9rem);line-height:1.1}
-#musees .two,#livres .two{align-items:start;margin-top:8vh;grid-template-columns:1fr 1fr;max-width:none}#musees .two>div,#livres .two>div{display:block;max-width:none}#musees h2,#livres h2,.contact h2{font-weight:500;font-size:clamp(2.9rem,6.5vw,7rem);line-height:.95;letter-spacing:-.025em;margin:0}
-.band+.band{margin-top:clamp(12px,1.3vw,22px)}#livres a{color:inherit;text-underline-offset:.18em;white-space:nowrap}
+.places h2,.contact h2{font-weight:500;font-size:clamp(2.9rem,6.5vw,7rem);line-height:.95;letter-spacing:-.025em;margin:0}
+.band+.band{margin-top:clamp(12px,1.3vw,22px)}
 details{margin-top:9vh}summary{width:max-content;cursor:pointer;font-weight:500;font-size:1.25rem;list-style:none;border-bottom:1.5px solid;padding-bottom:.1em}summary::-webkit-details-marker{display:none}summary:focus-visible{outline:2px solid;outline-offset:5px}.years{columns:2;column-gap:clamp(110px,13vw,230px);margin-top:6vh}.years>div{break-inside:avoid;margin-bottom:5vh}.years h3{font-weight:500;font-size:1.25rem;margin:0 0 .6em}.years ul{list-style:none;margin:0;padding:0;font-size:1rem;line-height:1.4}.years li{padding:.35em 0}.years b{font-weight:500}
 .all{padding-left:0;padding-right:0}.all>h2,.all>p,.all>h3{margin-left:var(--edge);margin-right:var(--edge)}.all h2{margin-bottom:.35em}.all>p{max-width:40ch}.all>h3{font-size:1.15rem;margin-top:7vh;margin-bottom:1rem}
 .band{overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none}.band:active{cursor:grabbing}.run{display:flex;width:max-content;will-change:transform}.band .work{flex:none;cursor:inherit;padding-right:clamp(12px,1.3vw,22px)}.band .work img{height:clamp(150px,27vh,280px);width:auto;-webkit-user-drag:none}
@@ -65,9 +73,11 @@ footer{margin-top:16vh;font-size:.95rem;line-height:1.5}footer p{max-width:62ch!
 
 @media(max-width:760px){
  .years{columns:1}
- #story{--edge:26px}.flow{padding:12vh 20px 12vh 40px}.cut{padding-top:calc(46px + 10vh)}
- .two,.two.flip,#musees .two,#livres .two{grid-template-columns:1fr;row-gap:7vh}.two>.work,.two.flip>.work{justify-self:start;width:88%}
- .mots{padding:3vh 20px 14vh 32px}.seuil{display:block}.seuil .photo{width:80%;margin-top:5vh}.seuil .small{margin-top:6vh}dl>div{grid-template-columns:5.6rem 1fr;gap:.7rem}
+ #story{--edge:26px}.flow{padding:12vh 20px 12vh 40px}
+ .two,.two.flip{grid-template-columns:1fr;row-gap:7vh}.two>.work,.two.flip>.work{justify-self:start;width:88%}
+ .mots{padding:5vh 0 12vh}.mots .bricolage{font-size:11vw}.mots .abril{font-size:19vw}.mots .gloock{font-size:8vw}.mots .bowlby{font-size:25vw}.mots .chonburi{font-size:13vw}.mots .yeseva{font-size:16vw}
+ .seuil{padding-right:0;padding-top:calc(90px + 3vh)}.cover{height:auto;padding-top:19vw}.cover img{position:static;display:block;width:100%}.name{font-size:30vw;left:-.04em;top:0;bottom:0}.name .on{left:auto;right:16px;bottom:.06em}.name>span:first-child{position:absolute;top:0;left:0}.deck{margin-top:5vh!important;padding-right:20px}.life{margin:6vh 20px 0 0;font-size:1.06rem}
+ .places .entry{display:block;margin-top:6vh}.places .huge{font-size:17vw}.entry>div{margin-top:.7rem}
  .trait{height:250vh}.trait .his{top:auto;bottom:4vh;height:min(50vh,112vw)}.trait.right .his,.trait.left .his{right:auto;left:53%;transform:translateX(-50%)}
  .trait header,.trait.right header,.trait.left header{top:44px;left:36px;right:16px;width:auto;transform:none}.trait h2{font-size:clamp(2.3rem,11vw,3.3rem)}.trait .when{margin:.5em 0 .8em}.trait header p{font-size:1rem;line-height:1.42}
  #story .metro .text,.go{left:calc(36px + var(--bar))}.metro .text{right:18px;top:6vh;max-width:none}.train{gap:14px;bottom:18vh;padding-left:36px}.train .work img{height:42vh}.go{bottom:8vh}
@@ -75,5 +85,5 @@ footer{margin-top:16vh;font-size:.95rem;line-height:1.5}footer p{max-width:62ch!
  .colours .sheet .work img{height:auto;width:72vw;max-height:74vh}.seismo .says{top:90px;left:36px;right:18px;max-width:none}
  .night{padding:10vh 0}.night>div{min-height:0;padding:0 14px 12vh 26px;gap:12px}.night .work img{width:100%;height:auto}.night .solo{margin:0}.night .solo .work img{height:auto;width:100%}.night .solo .work{width:92%}
  .window{top:40%;height:56vh}.glass .says{left:30px;right:18px;width:auto;bottom:5vh}
- .all{padding-left:0;padding-right:0}.last{justify-items:start}.band .work img{height:21vh}#musees h2,#livres h2,.contact h2{font-size:clamp(2.3rem,11vw,3.3rem)}
+ .all{padding-left:0;padding-right:0}.last{justify-items:start}.band .work img{height:21vh}.places h2,.contact h2{font-size:clamp(2.3rem,11vw,3.3rem)}
 }

@@ -11,16 +11,16 @@ body{font:400 clamp(1.06rem,.96rem + .42vw,1.36rem)/1.55 Jost,"Century Gothic",s
 #dates{position:fixed;inset:0;overflow:hidden;pointer-events:none;color:#fff;mix-blend-mode:difference}
 .date{position:absolute;top:0;left:32.6vw;right:32.6vw;text-align:center;will-change:transform}
 .date b{display:block;font-weight:500;font-size:14.5vw;line-height:.8;letter-spacing:-.035em}.date p{margin:1.1em auto 0;max-width:19ch;font-size:1.12em;line-height:1.35;text-wrap:balance}
-/* the banner: a thin upright strip of off-white paper, his name, his numbers; it opens to show the chapters */
-#chapters{color:#0d0c0c;position:fixed;z-index:3;left:0;top:0;bottom:0;width:var(--bar);display:flex;flex-direction:column;justify-content:space-between;background:#f7f5ef;overflow:hidden;transform:translateX(-102%);transition:transform .9s cubic-bezier(.2,.75,.2,1),width .45s cubic-bezier(.2,.75,.2,1)}
-body.open #chapters,body.gone #chapters{transform:none}body.moving #chapters{transform:translateX(-102%);transition-duration:.35s,.45s}
+/* the banner: a thin upright strip of off-white paper, his name, his numbers; it fades while the page moves */
+#chapters{color:#0d0c0c;position:fixed;z-index:3;left:0;top:0;bottom:0;width:var(--bar);display:flex;flex-direction:column;justify-content:space-between;background:#f7f5ef;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s}
+body.open #chapters,body.gone #chapters{opacity:1;visibility:visible;transition:opacity .9s ease}body.moving #chapters{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
 #chapters a{display:block;color:inherit;text-decoration:none}#chapters img{display:block;width:auto}
 #chapters .home{position:relative;flex:none;width:var(--bar);height:74px}#chapters .home img{position:absolute;left:50%;top:50%;width:46px;height:auto;transform:translate(-50%,-50%);transition:opacity .5s}#chapters .home img+img,#chapters.pak .home img{opacity:0}#chapters.pak .home img+img{opacity:1}
 .nums{display:flex;flex-direction:column}#chapters .nums a{display:flex;align-items:center;height:clamp(30px,5.6vh,46px);white-space:nowrap}.nums i{flex:none;display:grid;place-items:center;width:var(--bar);opacity:.4;transition:opacity .3s}#chapters .nums img{height:16px}.nums b{font-weight:400;font-size:1rem;opacity:0;transition:opacity .3s}
 .nums a:hover i,.nums a[aria-current] i{opacity:1}.nums a:hover b,.nums a[aria-current] b{font-weight:500}
 .more{flex:none;display:grid;justify-items:center;width:var(--bar);font-size:.8rem}#chapters .more a{padding:.42rem 0;opacity:.7}#chapters .more a:hover{opacity:1}
 .now{flex:none;width:var(--bar);height:146px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:1rem;white-space:nowrap;transition:opacity .3s}
-@media(hover:hover){#chapters:hover{width:214px}#chapters:hover .nums b{opacity:1}#chapters:hover .now{opacity:0}}#chapters:has(:focus-visible){width:214px}#chapters:has(:focus-visible) .nums b{opacity:1}
+
 #chapters #again{position:static;flex:none;width:var(--bar);height:58px;padding:0;background:none;font:400 .8rem/1 Jost,sans-serif;color:inherit;opacity:.62;pointer-events:auto;transition:opacity .3s}#chapters #again:hover{opacity:1}
 #chapters :focus-visible{outline:1.5px solid currentColor;outline-offset:-4px}
 #hint{position:fixed;z-index:2;left:50%;bottom:22px;bottom:calc(100lvh - 100svh + 22px);transform:translateX(-50%);background:#f7f5eff2;padding:.3rem .9rem;font-size:.95rem;opacity:0;transition:opacity .6s;pointer-events:none}
