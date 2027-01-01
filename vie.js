@@ -98,21 +98,21 @@ function layLife(){const B=BAR(),W=innerWidth-B,H=vh(),narrow=innerWidth<760,edg
   else if(s.k==="glass"){curve(P,x,0,W/2,H*.09);add({into:1});x=W/2}
   else if(s.k==="night"){const m=narrow?W/2:W/2,q=s.relief=relief(s.el,W,s.h,H,narrow);curve(P,x,0,m,q.y0);add();segs.push({s,box,P:curve([],m,q.y1,m,bh),relief:1});x=m}      // here the line opens into height lines and closes again at the end
   else x=out});mondrian()}
-// Lines and small fields of colour after Mondrian, measured from what really hangs there, so they never cross a text or a painting.
-const RED="#d2321e",BLUE="#1d479c",YEL="#eed559",INK="#0d0c0c";
+// Black lines after Mondrian, measured from what really hangs there, so they never cross a text or a painting. The fields between them stay empty or hold one of his paintings, whole.
+const INK="#0d0c0c";
 function mondrian(){const H=vh(),narrow=innerWidth<760,t=narrow?5:8;
- const make=(el,f)=>{if(!el)return;el.querySelector(".mond")?.remove();const o=el.getBoundingClientRect(),W=o.width,D=document.createElement("div"),R=e=>{const r=e.getBoundingClientRect();return{l:r.left-o.left,r:r.right-o.left,t:r.top-o.top,b:r.bottom-o.top}};D.className="mond";D.ariaHidden="true";let n=0;
+ const make=(el,f)=>{if(!el)return;el.querySelector(".mond")?.remove();const o=el.getBoundingClientRect(),W=o.width,D=document.createElement("div"),R=e=>{const r=e.getBoundingClientRect();return{l:r.left-o.left,r:r.right-o.left,t:r.top-o.top,b:r.bottom-o.top}};D.className="mond";let n=0;
   const put=(k,x,y,w,h,c=INK)=>{if(w<3||h<3)return;const e=document.createElement("i");e.className=k;e.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${c}`;if(el.seen?.has(n))e.classList.add("on");e.n=n++;D.append(e)},
-   h=(y,a=0,b=W,w=t)=>put("h",a,y-w/2,b-a,w),v=(x,a,b,w=t)=>put("v",x-w/2,a,w,b-a),field=(a,c,b,d,col)=>put("f",Math.min(a,b),c,Math.abs(b-a),d-c,col);f({h,v,field,R,W,h_:o.height,H});el.prepend(D)};
+   h=(y,a=0,b=W,w=t)=>put("h",a,y-w/2,b-a,w),v=(x,a,b,w=t)=>put("v",x-w/2,a,w,b-a),field=(a,c,b,d,n_)=>{const e=document.createElement("button"),[iw,ih]=ROWS.flatMap(r=>r[1]).find(q=>q[0]===n_).slice(1),pad=narrow?12:22,k=Math.min((b-a-2*pad)/iw,(d-c-2*pad)/ih);e.className="f work";e.dataset.n=n_;e.ariaLabel="Voir l’œuvre en grand";e.style.cssText=`left:${(a+b-iw*k)/2}px;top:${(c+d-ih*k)/2}px;width:${iw*k}px;height:${ih*k}px`;e.innerHTML=`<img src="wall/${n_}.jpg" alt="" loading="lazy" decoding="async">`;if(el.seen?.has(n))e.classList.add("on");e.n=n++;D.append(e)};f({h,v,field,R,W,h_:o.height,H});el.prepend(D)};
  const q=document.querySelectorAll("#story>.hang")[0];
- make(q,({h,v,field,R,W,h_,H})=>{const rows=[...q.querySelectorAll(".row")];if(narrow){const d=[...q.querySelectorAll(".row>div")].map(R);d.forEach((r,i)=>{if(!i)return;const y=(d[i-1].b+r.t)/2;h(y,0,W,i%2?t:t*.6);if(i===1)field(W*.74,y-H*.032,W,y,RED);if(i===2)field(W*.1,y,W*.34,y+H*.03,BLUE);if(i===3)field(W*.62,y,W,y+H*.03,YEL)});return}
+ make(q,({h,v,field,R,W,h_,H})=>{const rows=[...q.querySelectorAll(".row")];if(narrow){const d=[...q.querySelectorAll(".row>div")].map(R);d.forEach((r,i)=>{if(!i)return;const y=(d[i-1].b+r.t)/2;h(y,0,W,i%2?t:t*.6)});return}
   const a=[...rows[0].querySelectorAll(".work img")].map(R),b=[...rows[1].querySelectorAll(".work img")].map(R),A=R(rows[0]),C=R(rows[1]),y0=A.t-H*.10,y1=(A.b+C.t)/2,y2=C.b+H*.10,g=34,m1=(a[1].r+a[2].l)/2,m2=(b[0].r+b[1].l)/2,x1=a[0].l-g,x2=b[2].r+g,x3=Math.min(W-26,a[2].r+g),y3=y1+(y2-y1)*.38;
-  field(0,y0,x1,y1,YEL);field(x2,y1,W,y3,RED);field(0,y2,m2,h_,BLUE);h(y0);h(y1);h(y2);v(x1,y0,y1);v(m1,y0,y1,t*.6);v(m1,0,y0);v(x3,y0,y1,t*.6);v(m2,y1,y2,t*.6);v(x2,y1,y2);h(y3,x2,W);v(m2,y2,h_)});
+  h(y0);h(y1);h(y2);v(x1,y0,y1);v(m1,y0,y1,t*.6);v(m1,0,y0);v(x3,y0,y1,t*.6);v(m2,y1,y2,t*.6);v(x2,y1,y2);h(y3,x2,W);v(m2,y2,h_)});
  const p=document.getElementById("musees");
- make(p,({h,v,field,R,W,H})=>{const E=[...p.querySelectorAll(".entry")],r=E.map(e=>{const c=document.createRange();c.selectNodeContents(e.firstElementChild);return{...R(e),x:R(c).r}}),mid=narrow?W:W/2,cols=[null,RED,YEL,BLUE,INK];
-  r.forEach((e,i)=>{const top=i?(r[i-1].b+e.t)/2:e.t-H*.045,bot=i<r.length-1?(e.b+r[i+1].t)/2:e.b+H*.045;h(top,0,W,i%2?t:t*.6);if(i===r.length-1)h(bot);if(narrow)return;const x=e.x+34;if(mid-x>70&&i){field(x,top,mid,bot,cols[i]);v(x,top,bot,i%2?t*.6:t)}})});
+ make(p,({h,v,field,R,W,H})=>{const E=[...p.querySelectorAll(".entry")],r=E.map(e=>{const c=document.createRange();c.selectNodeContents(e.firstElementChild);return{...R(e),x:R(c).r}}),mid=narrow?W:W/2;
+  r.forEach((e,i)=>{const top=i?(r[i-1].b+e.t)/2:e.t-H*.045,bot=i<r.length-1?(e.b+r[i+1].t)/2:e.b+H*.045;h(top,0,W,i%2?t:t*.6);if(i===r.length-1)h(bot);if(narrow)return;const x=e.x+34;if(mid-x>70&&i){v(x,top,bot,i%2?t*.6:t)}})});
  const c=document.getElementById("contact");
- make(c,({h,v,field,W,h_,H})=>{if(narrow){const y=H*.06;h(y);field(W*.7,0,W,y,YEL);v(W*.7,0,y);return}const m=W/2,y=h_*.5,x=W*.78,z=h_*.74;field(x,0,W,y,YEL);field(m,z,W*.63,h_,RED);field(x,z,W,h_,BLUE);h(y,m,W);v(x,0,h_);h(z,m,W,t*.6);v(W*.63,z,h_,t*.6);v(m,y-t/2,h_)})}
+ make(c,({h,v,field,W,h_,H})=>{if(narrow){const y=H*.06;h(y);return}const m=W/2,y=h_*.5,x=W*.78,z=h_*.74;field(x,0,W,y,"58_D6632771b");field(m,z,W*.63,h_,"p42_190");field(x,z,W,h_,"p49_226");h(y,m,W);v(x,0,h_);h(z,m,W,t*.6);v(W*.63,z,h_,t*.6);v(m,y-t/2,h_)})}
 // Height lines, like on a map: the yellow line spreads into them. The land rises with the distance from the paintings, so the lines run around each one and never over it.
 function relief(el,W,h,H,narrow){const o=el.getBoundingClientRect(),R=[...el.querySelectorAll(".work")].map(e=>{const r=e.getBoundingClientRect();return[(r.left+r.right)/2-o.left,(r.top+r.bottom)/2-o.top,r.width/2,r.height/2]}),G=narrow?6:9,gap=narrow?15:25,free=narrow?13:30,A=H*.13,Z=h-H*.13,
   hash=(a,b)=>{const q=Math.sin(a*127.1+b*311.7)*43758.5453;return q-Math.floor(q)},vn=(x,y)=>{const a=Math.floor(x),b=Math.floor(y),u=smooth(x-a),v=smooth(y-b);return mix(mix(hash(a,b),hash(a+1,b),u),mix(hash(a,b+1),hash(a+1,b+1),u),v)},
@@ -144,7 +144,7 @@ function life(){const B=BAR(),H=vh(),W=innerWidth-B,c=th(),d=Math.min(devicePixe
  segs.forEach((g,i)=>{if(!g.s.near||g.s.fall&&(hit<.3&&Y<FREE||Y<HIT+.3||Y>FREE+1.2)){g.at=g.s.near?1e9:g.s.top>0?-1:1e9;return}
   const top=g.s.fall&&Y<FREE?-FREE*H:g.box.getBoundingClientRect().top,a=g.P[0],z=g.P[g.P.length-1];let at=H*head-top;if(g.relief&&at<z[1]&&(g.s.el.flood||0)<a[1])at=-1;if(g.from){const k=g.ink?c01(((g.s.el.ink||0)-.9)/.1):c01((g.s.m-g.from)/(1-g.from));if(!g.ink||at<z[1])at=k?Math.min(at,mix(a[1],z[1],k)):-1}
   g.far=Math.max(g.far??-1e9,at);g.at=at+(g.far-at)*keep;if(g.at<=a[1])return;const light=g.s.k==="night"||g.s.k==="glass";g.c=light?"#ffd95a":css;g.top=top;stroke(x,g.P,g.at,top,g.c,base);});
- document.querySelectorAll(".mond i:not(.on)").forEach(e=>{const r=e.getBoundingClientRect();if(r.top<H*.82&&r.bottom>-H){e.classList.add("on");const el=e.parentNode.parentNode;(el.seen??=new Set).add(e.n)}});
+ document.querySelectorAll(".mond>*:not(.on)").forEach(e=>{const r=e.getBoundingClientRect();if(r.top<H*.82&&r.bottom>-H){e.classList.add("on");const el=e.parentNode.parentNode;(el.seen??=new Set).add(e.n)}});
  if(shake>.4)wake()}
 
 const ACT={
