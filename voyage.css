@@ -15,10 +15,11 @@ body{font:400 clamp(1.06rem,.96rem + .42vw,1.36rem)/1.55 Jost,"Century Gothic",s
 #chapters{color:#0d0c0c;position:fixed;z-index:3;left:0;top:0;bottom:0;width:var(--bar);display:flex;flex-direction:column;justify-content:space-between;background:#f7f5ef;overflow:hidden;transform:translateX(-102%);transition:transform .9s cubic-bezier(.2,.75,.2,1),width .45s cubic-bezier(.2,.75,.2,1)}
 body.open #chapters,body.gone #chapters{transform:none}
 #chapters a{display:block;color:inherit;text-decoration:none}#chapters img{display:block;width:auto}
-#chapters .home{position:relative;flex:none;width:var(--bar);height:182px}#chapters .home img{position:absolute;left:50%;top:50%;height:33px;transform:translate(-50%,-50%) rotate(-90deg)}
-.nums{display:flex;flex-direction:column}#chapters .nums a{display:flex;align-items:center;height:46px;white-space:nowrap}.nums i{flex:none;display:grid;place-items:center;width:var(--bar);opacity:.4;transition:opacity .3s}#chapters .nums img{height:18px}.nums b{font-weight:400;font-size:1rem;opacity:0;transition:opacity .3s}
+#chapters .home{position:relative;flex:none;width:var(--bar);height:166px}#chapters .home img{position:absolute;left:50%;top:50%;height:33px;transform:translate(-50%,-50%) rotate(-90deg)}
+.nums{display:flex;flex-direction:column}#chapters .nums a{display:flex;align-items:center;height:clamp(30px,5.6vh,46px);white-space:nowrap}.nums i{flex:none;display:grid;place-items:center;width:var(--bar);opacity:.4;transition:opacity .3s}#chapters .nums img{height:18px}.nums b{font-weight:400;font-size:1rem;opacity:0;transition:opacity .3s}
 .nums a:hover i,.nums a[aria-current] i{opacity:1}.nums a:hover b,.nums a[aria-current] b{font-weight:500}
-.now{flex:none;width:var(--bar);height:150px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:1rem;white-space:nowrap;transition:opacity .3s}
+.more{flex:none;display:grid;justify-items:center;width:var(--bar);font-size:.92rem}#chapters .more a{padding:.42rem 0;opacity:.7}#chapters .more a:hover{opacity:1}
+.now{flex:none;width:var(--bar);height:146px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:1rem;white-space:nowrap;transition:opacity .3s}
 @media(hover:hover){#chapters:hover{width:252px}#chapters:hover .nums b{opacity:1}#chapters:hover .now{opacity:0}}#chapters:has(:focus-visible){width:252px}#chapters:has(:focus-visible) .nums b{opacity:1}
 #chapters #again{position:static;flex:none;width:var(--bar);height:58px;padding:0;background:none;font:400 .92rem/1 Jost,sans-serif;color:inherit;opacity:.62;pointer-events:auto;transition:opacity .3s}#chapters #again:hover{opacity:1}
 #chapters :focus-visible{outline:1.5px solid currentColor;outline-offset:-4px}
@@ -26,7 +27,7 @@ body.open #chapters,body.gone #chapters{transform:none}
 body.open #hint{opacity:1}body.gone #hint{opacity:0}
 @media(max-width:760px){
  :root{--bar:40px}.c0,.c3{display:none}.col{width:18vw}.c1{left:calc(var(--bar) + 1vw)}.c2{right:1vw}.date{left:28vw;right:24vw}.date b{font-size:17vw}.date p{font-size:.95rem}
- #chapters .home{height:150px}#chapters .home img{height:25px}#chapters .nums a{height:42px}#chapters .nums img{height:14px}#chapters #again{font-size:.78rem}.now{font-size:.95rem}
+ .more{font-size:.8rem}#chapters .more a{writing-mode:vertical-rl;transform:rotate(180deg);padding:.5rem 0}#chapters .now{display:none}#chapters .home{height:150px}#chapters .home img{height:25px}#chapters .nums a{height:42px}#chapters .nums img{height:14px}#chapters #again{font-size:.78rem}.now{font-size:.95rem}
 }
 @media(prefers-reduced-motion:reduce){#hint,#chapters{transition:none}}
 body{background:none}   /* so the colour that runs out of the paintings is seen */
