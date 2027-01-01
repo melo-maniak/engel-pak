@@ -4,12 +4,12 @@
 html,body{margin:0;background:#fbfbfa}#c{position:fixed;inset:0;display:block;width:100vw;height:100vh}
 #again{position:fixed;right:22px;bottom:18px;font:500 15px/1 "Segoe UI",system-ui,sans-serif;color:#14110f;background:#f6f3ecd9;border:0;border-radius:2px;padding:12px 16px;cursor:pointer;opacity:0;transition:opacity .6s;pointer-events:none}
 #again.on{opacity:1;pointer-events:auto}#again:focus-visible{outline:2px solid #14110f;outline-offset:3px}h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-</style><link rel="stylesheet" href="voyage.css?v=01012029"><link rel="stylesheet" href="vie.css?v=01012029"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Engel-Pak (1885-1965), peintre : sa vie suivie par une seule ligne."></head><body><h1>Engel-Pak, d’abord Engel-Rozier</h1><div id="probe" style="position:absolute;top:0;width:0;height:100vh;visibility:hidden"></div><canvas id="c" aria-hidden="true"></canvas><button id="again">Revoir</button>
+</style><link rel="stylesheet" href="voyage.css?v=01012038"><link rel="stylesheet" href="vie.css?v=01012038"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Engel-Pak (1885-1965), peintre : sa vie suivie par une seule ligne."></head><body><h1>Engel-Pak, d’abord Engel-Rozier</h1><div id="probe" style="position:absolute;top:0;width:0;height:100vh;visibility:hidden"></div><canvas id="c" aria-hidden="true"></canvas><button id="again">Revoir</button>
 <nav id="chapters" aria-label="Chapitres"></nav><main id="story"></main>
-<script src="assets.js?v=01012029"></script>
+<script src="assets.js?v=01012038"></script>
 <script>
 const FS=`precision highp float;
-uniform vec2 R;uniform float grow,wE,wR,mv,ratio;uniform float marks,near,zoom,tilt,tm,tw;uniform vec4 blobs[120],air[16];uniform float landed,flying;uniform vec2 light;uniform vec4 bareBox,box;uniform sampler2D bare,paint,tmap,engel,rozier,strokes;
+uniform vec2 R;uniform float grow,wE,wR,mv,ratio;uniform float marks,near,zoom,tilt,tm,tw;uniform vec4 blobs[120],air[30];uniform float landed,flying;uniform vec2 light;uniform vec4 bareBox,box;uniform sampler2D bare,paint,tmap,engel,rozier,strokes;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float word(sampler2D s,vec2 p,vec2 o,vec2 z,float w){vec2 u=(p-o)/z;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return 0.;vec4 c=texture2D(s,u);
@@ -25,7 +25,7 @@ float lum(vec2 u){return dot(pt(u),vec3(.3,.59,.11));}
 float ball(float w){return (.016+.15*w)*(R.x>R.y?1.:.62);}
 void drops(vec2 q,float a,out float d,out vec2 g,out float E,out vec2 S){d=-9.;S=vec2(0.);g=vec2(0.);E=.01;
  float big_=a>1.?1.:.62;
- for(int i=0;i<120;i++){if(float(i)>=landed)break;vec4 o=blobs[i];float u=o.z,f=float(i),few=step(o.w,0.),k=.07*big_;o.w=abs(o.w);vec2 c=o.xy*vec2(a,1.),v=q-c;
+ for(int i=0;i<120;i++){if(float(i)>=landed)break;vec4 o=blobs[i];float u=o.z,f=float(i),few=step(o.w,0.),k=.07*big_;o.w=abs(o.w);vec2 c=o.xy*vec2(a,1.),v=q-c;if(few<.5){v.y-=.030*big_*(1.-exp(-u*4.));v.y*=v.y>0.?1.-.24*smoothstep(0.,1.6,u):1.;}
   float l=length(v)+1e-4,r=mix(mix(ball(o.w),o.w*big_,1.-exp(-u*1.5)),o.w*big_*(1.-exp(-u*7.)),few)*(1.+.24*exp(-u*3.2)*sin(u*15.))+.018*u*(1.-few*.7);if(l>r*1.9+.16){d=max(d,r-l);continue;}
   float far_=smoothstep(.25,1.,l/max(r,.001)),arm=pow(n(v/l*3.3+f*7.1),3.5)*1.5*exp(-u*.9)*(1.-few);l*=1.+((n(v/l*1.3+f*5.3)-.5)*.50+(n(v/l*3.1+f*3.7)-.5)*.14)*far_*smoothstep(0.,1.2,u);l/=1.+arm*far_;
   float b=r-l,w=clamp(.5+.5*(b-d)/k,0.,1.);d=mix(d,b,w)+k*w*(1.-w);g=mix(g,-v/length(v+1e-5),w);E=mix(E,clamp(r*.8,.004,.062),w);S=mix(S,(c-q)*.86*(1.-smoothstep(.15,2.1,u)),w);}
@@ -65,9 +65,9 @@ void main(){
  dif=dif>0.?dif*.55:dif*.42;c*=1.+dif;c+=vec3(1.,.97,.9)*max(spec,0.)*.20;
  if(shine>0.)c=1.-(1.-min(c,1.))*(1.-min(wetlight(bend_)*shine,.8));
  vec3 col=mix(canvas*(1.-shade*.17),c,on);
- for(int i=0;i<16;i++){if(float(i)>=flying)break;vec4 o=air[i];float z=o.z;z=1.-(1.-z)*(1.-z);vec2 to=o.xy*vec2(a,1.),at_=to+vec2(.16*(o.x-.5),-.62)*z,sh_=to+vec2(.10,.07)*z;float r=ball(o.w)*(1.+2.1*z);
-  float l=length(q-sh_);col*=1.-(.42-.30*z)*(1.-smoothstep(r*(.55-.5*z),r*(1.1+1.3*z),l));
-  vec2 v=(q-at_)/r;v.y*=1.-.16*z;float m=length(v),e=1.5/(r*R.y);if(m<1.+e){float in_=clamp(m,0.,1.);vec3 b=pt(pu+(to-q+v*.045*(1.+in_*in_))/vec2(a,1.)*k);b=mix(b*b*.75+b*.25,vec3(.014,.012,.015),.80*pow(in_,5.));col=mix(col,b*(.80+.35*(1.-in_))+wetlight(v)*1.15,1.-smoothstep(1.-e,1.+e,m));}}                               // a stroke throws a small shadow on the canvas
+ for(int i=0;i<30;i++){if(float(i)>=flying)break;vec4 o=air[i];float z=o.z;float left_=z*.95;vec2 to=o.xy*vec2(a,1.),at_=to-vec2(0.,1.85*left_-.50*left_*left_),sh_=to+vec2(.006,.010);z=clamp(left_/.34,0.,1.);float r=ball(o.w)*1.12;
+  float l=length(q-sh_);col*=1.-.30*(1.-z)*(1.-z)*(1.-smoothstep(r*.2,r*1.25,l));
+  vec2 v=(q-at_)/r;v.y*=v.y>0.?1.:.80;v.x*=1.+.10*smoothstep(0.,-1.,v.y);float m=length(v),e=1.5/(r*R.y);if(m<1.+e){float in_=clamp(m,0.,1.);vec3 b=pt(pu+(to-q+v*.045*(1.+in_*in_))/vec2(a,1.)*k);b=mix(b*b*.75+b*.25,vec3(.014,.012,.015),.80*pow(in_,5.));col=mix(col,b*(.80+.35*(1.-in_))+wetlight(v)*1.15,1.-smoothstep(1.-e,1.+e,m));}}                               // a stroke throws a small shadow on the canvas
  // the name, in his hand. Units: pixels of the drawing of 1930
  p=(p-vec2(353.,82.))/near+vec2(353.,82.);
  vec2 Z=vec2(366.,170.);
@@ -169,14 +169,14 @@ function run(n){const t=(n-t0)/1000;draw(t);if(t<END)raf=requestAnimationFrame(r
 const quiet=matchMedia("(prefers-reduced-motion:reduce)");function follow(){if(scrollY>1||document.hidden||quiet.matches||!btn.classList.contains("on")){moving=0;return}draw(END);if(Math.abs(mx-lx)+Math.abs(my-ly)>.002)requestAnimationFrame(follow);else moving=0}function still_(){if(!moving){moving=1;follow()}}addEventListener("visibilitychange",still_);
 addEventListener("pointermove",e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight;if(btn.classList.contains("on")&&scrollY<2)still_()});
 // the drops fall somewhere else at every visit: first large ones all over the canvas, then more and more small ones where it is still white. Each throws out droplets
-let DROPS=[];const FALL=.62;
+let DROPS=[];const FALL=.95;
 function rain(){const a=cv.width/cv.height,k=a>1?1:.62,R=Math.random,P=[],G=[],nx=a>1?44:22,ny=a>1?25:46;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)G.push([(i+.5)/nx,(j+.5)/ny]);let white=G,i=0;
  const fall=(c,t,w)=>{P.push({x:c[0],y:c[1],t,w});const r=w*k*1.02;white=white.filter(q=>Math.hypot((q[0]-c[0])*a,q[1]-c[1])>r)};
- for(;i<9;i++){let best=null,far=-1;for(let j=0;j<(i?10:1);j++){const c=[R(),R()],m=Math.min(9,...P.map(o=>Math.hypot((o.x-c[0])*a,o.y-c[1])-o.w*k*.7));if(m>far){far=m;best=c}}fall(best,i?.9+i*.19+R()*.25:.7,.11+.13*R())}
- const many=74;for(i=0;i<many;i++){const q=white.length?white[Math.floor(R()*white.length)]:[R(),R()];fall([q[0]+(R()-.5)/nx,q[1]+(R()-.5)/ny],1+3.9*Math.pow((i+R())/many,.78),.035+.085*Math.pow(R(),1.4))}
+ for(;i<9;i++){let best=null,far=-1;for(let j=0;j<(i?10:1);j++){const c=[R(),R()],m=Math.min(9,...P.map(o=>Math.hypot((o.x-c[0])*a,o.y-c[1])-o.w*k*.7));if(m>far){far=m;best=c}}fall(best,i?1.2+i*.17+R()*.25:.98,.11+.13*R())}
+ const many=74;for(i=0;i<many;i++){const q=white.length?white[Math.floor(R()*white.length)]:[R(),R()];fall([q[0]+(R()-.5)/nx,q[1]+(R()-.5)/ny],1.3+3.6*Math.pow((i+R())/many,.78),.035+.085*Math.pow(R(),1.4))}
  const big=[...P];for(i=0;i<36;i++){const o=big[i<20?i%9:9+Math.floor(R()*many)],g=R()*6.283,d=o.w*k*(1.1+R()*1.4)+.02;P.push({x:o.x+Math.cos(g)*d/a,y:o.y+Math.sin(g)*d,t:o.t+.03+R()*.05,w:.006+.024*Math.pow(R(),2),from:o})}
  DROPS=P.sort((p,q)=>p.t-q.t)}
-function pour(t){const L=[],A=[];for(const o of DROPS){const u=t-o.t;if(u>0){const f=o.from?1-Math.exp(-u*9):1;L.push(o.from?mix(o.from.x,o.x,f):o.x,o.from?mix(o.from.y,o.y,f):o.y,u,o.from?-o.w:o.w)}else if(u>-FALL&&!o.from&&A.length<64)A.push(o.x,o.y,-u/FALL,o.w)}gl.uniform1f(U("landed"),L.length/4);gl.uniform1f(U("flying"),A.length/4);if(L.length)gl.uniform4fv(U("blobs"),L);if(A.length)gl.uniform4fv(U("air"),A)}
+function pour(t){const L=[],A=[];for(const o of DROPS){const u=t-o.t;if(u>0){const f=o.from?1-Math.exp(-u*9):1;L.push(o.from?mix(o.from.x,o.x,f):o.x,o.from?mix(o.from.y,o.y,f):o.y,u,o.from?-o.w:o.w)}else if(u>-FALL&&!o.from&&A.length<120)A.push(o.x,o.y,-u/FALL,o.w)}gl.uniform1f(U("landed"),L.length/4);gl.uniform1f(U("flying"),A.length/4);if(L.length)gl.uniform4fv(U("blobs"),L);if(A.length)gl.uniform4fv(U("air"),A)}
 function start(){rain();cancelAnimationFrame(raf);btn.classList.remove("on");document.body.classList.remove("open");scrollTo(0,0);t0=performance.now();raf=requestAnimationFrame(run)}
 size();Promise.all([load("paint",0,"paint"),load("engel",2,"engel"),load("rozier",3,"rozier"),load("zie",5,"zie"),load("bare",6,"bare"),load("strips",7,"strips")]).then(()=>{
  stex=gl.createTexture();gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,stex);frame();for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);gl.uniform1i(U("strokes"),4);
@@ -185,4 +185,4 @@ size();Promise.all([load("paint",0,"paint"),load("engel",2,"engel"),load("rozier
  if(matchMedia("(prefers-reduced-motion:reduce)").matches){t0=-1e9;draw(END);btn.classList.add("on");document.body.classList.add("open")}else start();
  btn.onclick=start;document.body.onclick=e=>{if(e.target.closest("a,button"))return;if(!btn.classList.contains("on"))t0=performance.now()-END*1000}});
 let lastW=innerWidth,lastH=innerHeight;addEventListener("resize",()=>{if(innerWidth===lastW&&matchMedia("(pointer:coarse)").matches&&Math.abs(innerHeight-lastH)<160)return;lastW=innerWidth;lastH=innerHeight;size();frame();draw(fixed!==null?+fixed:(performance.now()-t0)/1000)});
-</script><script src="wall.js?v=01012029"></script><script src="lines.js?v=01012029"></script><script src="vie.js?v=01012029"></script><script src="voyage.js?v=01012029"></script><script src="smudge.js?v=01012029"></script></body></html>
+</script><script src="wall.js?v=01012038"></script><script src="lines.js?v=01012038"></script><script src="vie.js?v=01012038"></script><script src="voyage.js?v=01012038"></script><script src="smudge.js?v=01012038"></script></body></html>

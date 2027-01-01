@@ -10,6 +10,7 @@ const METRO=["WC_DSCF4164","WC_DSCF4176","p30_138","WC_DSCF4179","p19_85","WC_DS
 // paintings hung as in a gallery: whole, on one middle line, with air around them, and a free lane in the middle for the line of ink
 const salle=(bg,...rows)=>`<section class="hang" data-bg="${bg}">${rows.map(r=>{return`<div class="row">${r.map(h=>Array.isArray(h)?`<div class="n${h.length}">${h.map(n=>work(n)).join("")}</div>`:`<div>${h}</div>`).join("")}</div>`}).join("")}</section>`;
 const dream_=(...a)=>salle(...a).replace('class="hang"','class="dream hang"');
+const zig_=(...a)=>salle(...a).replace('class="hang"','class="zig hang"');
 const text=(t,...p)=>`<div class="text"><h3>${t}</h3>${p.map(q=>`<p>${q}</p>`).join("")}</div>`;
 const photo=(n,say,k="")=>`<figure class="photo ${k}"><img src="img/${n}.jpg" width="${SIZE[n][0]}" height="${SIZE[n][1]}" alt="${say}" loading="lazy" decoding="async"><figcaption>${say}</figcaption></figure>`;
 // his palette: the dabs of paint are his own paintings of the fifties; it turns, and the dab in front opens as the whole painting beside it
@@ -39,7 +40,7 @@ ${dream_("#fbfbfa",
 
 ${open_(4,"bic","left","En octobre 1943, il rencontre Catherine Gilbert-Pierre, qu’il appelle Bic. Elle vient de Madagascar et lui raconte le M’Pakafo, le sorcier qui vole les cœurs. Engel-Rozier signe désormais Engel-Pak.")}
 <section class="flow early" data-bg="#eed559"><div class="two">${work("47_Des1","tall","Pour Paul Éluard, 1947")}<div>${text("Le retour à Paris","Avec Bic, la peinture revient au centre de sa vie. En 1946, il expose à Paris avec Serge Poliakoff et Marie Raymond, et réalise seize lithographies pour des poèmes de Paul Éluard.","De 1947 à 1952, on le voit chez Colette Allendy à Paris, chez Dietrich à Bruxelles et au Salon des Réalités Nouvelles.")}</div></div></section>
-${salle("#eed559",[["47_D6632796b","47_D6632799b"],["48_D6632759b"]],[["47_D6632779b"],["48_D6632814b","48_DSCF1489"]],[["48_DSCF4079","48_D6632809b"],["49_D6632800b"]])}
+${zig_("#eed559",[["47_D6632796b","47_D6632799b"],["48_D6632759b"]],[["47_D6632779b"],["48_D6632814b","48_DSCF1489"]],[["48_DSCF4079","48_D6632809b"],["49_D6632800b"]])}
 
 ${open_(5,"signe","right","En 1954, il s’installe au pavillon de chasse du roi René, à Valabre. Si un visiteur croit reconnaître quelque chose dans une toile, il prend sa palette et l’efface.")}
 <section class="flow" data-bg="#f3f0e8"><div class="two flip"><div>${text("Comment il peint","Il a peu d’argent. Il peint sur du papier, du carton ou de l’isorel, souvent en petit format : 32 centimètres sur 24. Il travaille vite, et beaucoup.","Il ne donne pas de titres, c’est Bic qui les trouve. Au moment de signer, il demande à ses amis de quel côté poser la toile.")}</div>${photo("p15_66","À l’atelier, vers 1950")}</div></section>
@@ -112,9 +113,18 @@ function scribble(s,x,out,W){const el=s.el,u=W/100,A=[[x,0]],marks=[],box=n=>{co
 function dreaming(s,H,x,css,w){const d=s.scrawl,e=s.el;if(!d)return;const n=d.P.length,want=H*1.02-s.top;let to=Math.round((e.pen||0)*(n-1));const was=to;let goal=was;while(goal<n-1&&d.key[goal+1]<=want)goal++;
  const now=performance.now(),dt=Math.min(40,now-(e.penAt||now));e.penAt=now;if(goal>was){d.f=Math.max(d.f||0,was);d.f=calm.matches||s.bot<H*.5?goal:Math.min(goal,d.f+dt*(.55+(goal-d.f)*.011));to=Math.floor(d.f);e.pen=d.f/(n-1);wake()}
  for(const q of d.marks)if(!q.on&&(to>=q.at||q.e.getBoundingClientRect().top<H*.86)){q.on=1;q.e.classList.add("on")}
- const p=new Way;let on=0;for(let i=0;i<=to;i++){const y=d.P[i][1]+s.top;if(y<-H*.5||y>H*1.5){on=0;continue}on++?p.lineTo(d.P[i][0],y):p.moveTo(d.P[i][0],y)}ink_(x,p,css,w)}
+ if(d.fill&&to>d.fill[0]){x.fillStyle=css;x.beginPath();for(let i=d.fill[0];i<=Math.min(to,d.fill[1]);i+=2)i===d.fill[0]?x.moveTo(d.P[i][0],d.P[i][1]+s.top):x.lineTo(d.P[i][0],d.P[i][1]+s.top);if(to>=d.fill[1]){const a=d.P[d.fill[0]],b=d.P[d.fill[1]];x.lineTo(b[0],b[1]+s.top);x.quadraticCurveTo((a[0]+b[0])/2+w*1.6,(a[1]+b[1])/2+s.top,a[0],a[1]+s.top)}x.closePath();x.fill()}
+ const p=new Way;let on=0;for(let i=0;i<=to;i++){if(d.cut?.has(i)&&on){p.lineTo(d.P[i][0],d.P[i][1]+s.top);on=0}const y=d.P[i][1]+s.top;if(y<-H*.5||y>H*1.5){on=0;continue}on++?p.lineTo(d.P[i][0],y):p.moveTo(d.P[i][0],y)}ink_(x,p,css,w)}
 
-function layLife(){dreamLay();const B=BAR(),W=innerWidth-B,H=vh(),narrow=innerWidth<760,edge=narrow?W*.05:W*.06;
+// The yellow part: one huge zigzag, like the black ones he drew across his paintings of 1948. The paintings sit in its corners; one corner fills with ink, for the yellow painting.
+// Places in hundredths of the width: left, top, width, tilt
+const ZIG={"48_D6632759b":[66,23.5,21,2.2],"47_D6632799b":[44.5,29.5,8.6,-3],"47_D6632796b":[10,49,17,-2.4],"48_D6632814b":[42,55,13.2,2.6],"48_DSCF1489":[67.5,76,20,1.8],"47_D6632779b":[43.5,81.3,11.3,-2.6],"49_D6632800b":[8.5,102,21.5,-1.8],"48_D6632809b":[42.5,107,12.4,3],"48_DSCF4079":[62,131,23,-2]},
+ CORNERS=[[94,12],[5,38],[95,64],[5,90],[95,116],[5,142]],ZIGH=178;
+function zigLay(){const el=document.querySelector(".zig"),W=innerWidth-BAR(),wide=innerWidth>=760;el.style.height=wide?W*ZIGH/100+"px":"";el.classList.toggle("free",wide);el.querySelectorAll(".work").forEach(e=>{const[l,y,w,r]=ZIG[e.dataset.n];e.style.cssText=wide?`left:${l}%;top:${W*y/100}px;width:${w}%;--r:${r}deg;--from:${l>40?9:-9}vw`:""})}
+function zigzag(s,x,out,W){const u=W/100,V=[[x,0],...CORNERS.map(p=>[p[0]*u,p[1]*u]),[out-7*u,s.h-9*u],[out-1.6*u,s.h-4.5*u],[out-.3*u,s.h-2*u],[out,s.h]],P=[],cut=new Set,at=[];V.forEach((b,i)=>{at.push(P.length);if(i===V.length-1)return P.push(b);if(i&&i<V.length-5)cut.add(P.length);const c=V[i+1],L=Math.hypot(c[0]-b[0],c[1]-b[1]),n=Math.max(2,Math.round(L/6)),X=(c[0]-b[0])/L,Y=(c[1]-b[1])/L;for(let j=0;j<n;j++){const t=j/n,k=i>V.length-5?0:Math.sin(t*Math.PI)*u*((i%2?.9:-.7)+.35*Math.sin(t*9+i*2)+.16*Math.sin(t*23+i));P.push([b[0]+(c[0]-b[0])*t-Y*k,b[1]+(c[1]-b[1])*t+X*k])}});
+ let m=-1e9;const key=P.map(p=>m=Math.max(m,p[1])),marks=[...s.el.querySelectorAll(".work")].map(e=>{const y=e.offsetTop+e.offsetHeight*.25;let i=key.findIndex(k=>k>=y);return{e,at:i<0?P.length-1:i}});return{P,key,marks,cut,fill:[at[3],at[5]]}}
+
+function layLife(){dreamLay();zigLay();const B=BAR(),W=innerWidth-B,H=vh(),narrow=innerWidth<760,edge=narrow?W*.05:W*.06;
 
  scenes=[...document.querySelectorAll("#story>section:not(#fall)")].map(el=>({el,k:el.classList[0],stage:el.querySelector(".stage"),h:el.offsetHeight}));segs=[];
  bgs=scenes.flatMap(s=>{const r=[...s.el.querySelectorAll(".row[data-bg]")];return(r.length?r:[s.el]).map(el=>({el,s,c:(el.dataset.bg||"").match(/\w\w/g)?.map(v=>parseInt(v,16))}))});let last=[251,251,250];for(const b of bgs)b.c?last=b.c:b.c=last;const own={trait:n=>[null,[251,251,250],[243,240,232],[251,251,250],[238,213,89],[243,240,232],[251,251,250]][n],lids:()=>[251,251,250]};for(const b of bgs)if(own[b.s.k])b.c=own[b.s.k](b.s.el.id.slice(-1));
@@ -128,8 +138,9 @@ function layLife(){dreamLay();const B=BAR(),W=innerWidth-B,H=vh(),narrow=innerWi
   else if(s.el.id==="contact"){curve(P,x,0,narrow?edge:W/2,s.h*.5);add()}
   else if(s.k==="flow"){const t=s.el.querySelector(".two,.entry"),i=s.el.querySelector(".name i");const nx=narrow?edge:i?i.getBoundingClientRect().left-s.el.getBoundingClientRect().left+i.offsetWidth/2:(t&&between(s,...t.children))??W*.09,c=narrow?Math.min(90,s.h*.2):Math.min(260,s.h*.28);o=s.el.getBoundingClientRect(),K=[...s.el.children].map(e=>e.getBoundingClientRect()).filter(r=>r.height),y0=Math.max(24,Math.min(c,Math.min(...K.map(r=>r.top))-o.top-14)),y1=Math.min(s.h-24,Math.max(s.h-c,Math.max(...K.map(r=>r.bottom))-o.top+14));curve(P,x,0,nx,y0);curve(P,nx,y0,nx,y1);curve(P,nx,y1,out,s.h);      // it only changes sides where nothing is written
   add();x=out}
+  else if(s.k==="zig"&&!narrow){s.scrawl=zigzag(s,x,out,W);x=out}
   else if(s.k==="dream"&&!narrow){s.scrawl=scribble(s,x,out,W);x=out}
-  else if(s.k==="hang"||s.k==="dream"){const m=narrow?edge:W/2,c=narrow?60:Math.min(s.h*.1,H*.16);curve(P,x,0,m,c);curve(P,m,c,m,s.h-60);curve(P,m,s.h-60,out,s.h);add();x=out}
+  else if(s.k==="hang"||s.k==="dream"||s.k==="zig"){const m=narrow?edge:W/2,c=narrow?60:Math.min(s.h*.1,H*.16);curve(P,x,0,m,c);curve(P,m,c,m,s.h-60);curve(P,m,s.h-60,out,s.h);add();x=out}
   else if(s.k==="metro"){const m=narrow?edge:W*.87;curve(P,x,0,m,H*.1);curve(P,m,H*.1,m,H*.8);curve(P,m,H*.8,out,H);add();x=out}
   else if(s.k==="palette"){const b=s.el.querySelector(".board").getBoundingClientRect(),o=s.stage.getBoundingClientRect(),m=b.left-o.left+b.width/2,t=b.top-o.top;curve(P,x,0,m,t+b.height*.12);curve(P,m,t+b.height*.12,m,t+b.height*.9);curve(P,m,t+b.height*.9,out,H);add();x=out}      // the line runs into the palette and comes out below
   else if(s.k==="seismo"){const m=narrow?edge:W*.87,y=H*.62;curve(P,x,0,m,y);add({into:1});s.rail=[m,y];x=narrow?edge:W/2;segs.push({s,box,P:curve([],m,y,x,H),from:.8})}
@@ -192,6 +203,7 @@ const ACT={
  // the faces pass while the page moves on; who wants to see them all pulls them, or uses the arrows
  metro(s,H){const t=s.el.querySelector(".train");if(!t.own)t.scrollLeft=(t.scrollWidth-t.clientWidth)*smooth(c01((H*.55-s.top)/(H*1.35)))},
  seismo(s,H,W,x,css){rail(s,H,W,x,css,(u,k)=>{const a=(4+shake*2.6)*Math.pow(Math.max(0,Math.sin(k*3.14159)),1.4);return(Math.sin(u*.11+oldY*.05)*.5+Math.sin(u*.27+oldY*.11)*.35+Math.sin(u*.53+oldY*.2)*.3)*a*(1+1.4*Math.max(0,Math.sin(u*.017+oldY*.008)))})},
+ zig(s,H,W,x,css){dreaming(s,H,x,css,W*.0125)},
  dream(s,H,W,x,css){dreaming(s,H,x,css,10)},
  flow(s,H,W,x,css){if(s.el.id==="atelier"&&s.top<H&&s.bot>0)drift()},
  // the six rows only move while they are seen
