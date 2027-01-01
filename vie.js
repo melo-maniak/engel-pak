@@ -132,7 +132,7 @@ const FIGURES=[
    for(const e of[-1,-.5,.5,1])L.push([[[0,0],[d*.07,.22],[d*.10,.36],[d*.24,.36+e*.13],[d*.40,.34]],Math.abs(e)>.6?4.6:2.2,1]);
    L.push([[[0,0],[d*.035,.3],[d*.06,.52],[d*.10,.62],[0,.66]],4,1]);for(const e of[.70,.765,.83])L.push([[[0,.765],[d*.10,e],[d*.25,.755]],e===.765?2.2:4.4,1])}return L},
  // charcoals: one wide ribbon that turns over twice
- ()=>Array.from({length:15},(_,i)=>{const k=i/14*2-1,p=[];for(let j=0;j<=28;j++){const t=j/28,e=Math.sin(Math.PI*t);p.push([e*(.72*Math.sin(t*6.283+.35)*(1-.25*k)+.42*k*Math.cos(t*9.425)),t])}return[p,i%7?2.4:6.5,1]}),
+ ()=>Array.from({length:15},(_,i)=>{const k=i/14*2-1,p=[];for(let j=0;j<=28;j++){const t=j/28,e=Math.sin(Math.PI*t);p.push([e*(.68*Math.sin(t*6.283+.35)*(1-.25*k)+.33*k*Math.cos(t*9.425)),t])}return[p,i%7?2.4:6.5,1]}),
  // dreams: petals, two flowers one in the other
  ()=>{const L=[];for(const d of[-1,1])for(let i=0;i<7;i++){const k=(i+1)/7;L.push([[[0,0],[d*k*.60,.10+.10*(1-k)],[d*k*.98,.27],[d*k*.42,.46],[0,.54],[-d*k*.30,.63],[-d*k*.62,.78],[-d*k*.34,.93],[0,1]],i===6?6:i===3?4:2.2,1])}return L},
  // the forties: the zigzag of 1948, many times
@@ -140,8 +140,8 @@ const FIGURES=[
  // the fifties: right angles, rooms in rooms
  ()=>{const L=[];for(const d of[-1,1])for(let i=0;i<7;i++){const k=(i+1)/7,a=.40*(1-k)+.03,q=d>0?k:k*.86,z=d>0?.62:.44;L.push([[[0,0],[0,a],[d*q,a],[d*q,z+(1-z)*.16*k],[d*q*.46,z+(1-z)*.16*k],[d*q*.46,1-a*.5],[0,1-a*.5],[0,1]],i===6?7:i%3?2.4:5,0])}return L},
  // the sixties: a sun, its rays meet in the middle
- ()=>{const L=[],n=52;for(let i=0;i<n;i++){const a=i/n*6.2832+.06,q=i%4?i%2?.62:.80:1,c=Math.cos(a),s=Math.sin(a),z=[c*q,.5+s*.5*Math.min(1,q+.06)],o=[c*.13,.5+s*.15];L.push([s<0?[z,o]:[o,z],i%4?2.2:5,0])}for(const d of[-1,1])for(const k of[1,.72,.46])L.push([Array.from({length:13},(_,j)=>{const t=j/12*Math.PI;return[d*Math.sin(t)*.13*k,.5-Math.cos(t)*.15*k]}),k===1?6:2.4,1]);L.push([[[0,0],[0,.35]],7,0],[[[0,.65],[0,1]],7,0]);return L}];
-function figure(n,cx,y0,A,h,narrow){const f=narrow?.62:1;return FIGURES[n%FIGURES.length]().map(([V,w,bend])=>{const Q=V.map(p=>[cx+p[0]*A,y0+p[1]*h]),P=[];for(let i=0;i<Q.length-1;i++){const a=Q[Math.max(0,i-1)],b=Q[i],c=Q[i+1],d=Q[Math.min(Q.length-1,i+2)],L=Math.hypot(c[0]-b[0],c[1]-b[1]);if(L<1)continue;const m=Math.max(2,Math.round(L/(bend?8:28)));
+ z_=>{const L=[],n=52,R=.15*z_;for(let i=0;i<n;i++){const a=i/n*6.2832+.06,q=i%4?i%2?.62:.80:1,c=Math.cos(a),s=Math.sin(a),z=[c*q,.5+s*.5*Math.min(1,q+.06)],o=[c*R,.5+s*.15];L.push([s<0?[z,o]:[o,z],i%4?2.2:5,0])}for(const d of[-1,1])for(const k of[1,.72,.46])L.push([Array.from({length:13},(_,j)=>{const t=j/12*Math.PI;return[d*Math.sin(t)*R*k,.5-Math.cos(t)*.15*k]}),k===1?6:2.4,1]);L.push([[[0,0],[0,.35]],7,0],[[[0,.65],[0,1]],7,0]);return L}];
+function figure(n,cx,y0,A,h,narrow){const f=narrow?.62:1;return FIGURES[n%FIGURES.length](h/A).map(([V,w,bend])=>{const Q=V.map(p=>[cx+p[0]*A,y0+p[1]*h]),P=[];for(let i=0;i<Q.length-1;i++){const a=Q[Math.max(0,i-1)],b=Q[i],c=Q[i+1],d=Q[Math.min(Q.length-1,i+2)],L=Math.hypot(c[0]-b[0],c[1]-b[1]);if(L<1)continue;const m=Math.max(2,Math.round(L/(bend?8:28)));
   for(let j=0;j<=m;j++){if(j===m&&bend&&i<Q.length-2)break;const t=j/m,q=k=>bend?.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t):b[k]+(c[k]-b[k])*t;P.push([q(0),q(1),w*f,!bend&&!j])}}
   let s=0;P.forEach((p,i)=>p.push(s+=i?Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1]):0));return P})}
 function grow(x,g,oy,col){const k=c01((g.at-g.P[0][1])/(g.P[1][1]-g.P[0][1])),p=new Way;for(const S of g.fig){const to=S[S.length-1][4]*k;let q=null;for(const e of S){const[a,b,w,cut,at]=e;if(at>to){const u=(to-q[4])/(at-q[4]||1);p.lineTo(mix(q[0],a,u),mix(q[1],b,u)+oy,w);break}if(!q||cut)p.moveTo(a,b+oy,w);else p.lineTo(a,b+oy,w);q=e}}ink_(x,p,col,3)}
@@ -152,7 +152,7 @@ function layLife(){dreamLay();zigLay();const B=BAR(),W=WIDE(),H=vh(),narrow=inne
  bgs=scenes.flatMap(s=>{const r=[...s.el.querySelectorAll(".row[data-bg]")];return(r.length?r:[s.el]).map(el=>({el,s,c:(el.dataset.bg||"").match(/\w\w/g)?.map(v=>parseInt(v,16))}))});let last=[251,251,250];for(const b of bgs)b.c?last=b.c:b.c=last;const own={trait:n=>[null,[251,251,250],[243,240,232],[251,251,250],[238,213,89],[243,240,232],[251,251,250]][n],lids:()=>[251,251,250]};for(const b of bgs)if(own[b.s.k])b.c=own[b.s.k](b.s.el.id.slice(-1));
  const between=(s,a,b)=>{if(narrow||!a||!b)return null;const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();return q.left>p.right?(p.right+q.left)/2-s.el.getBoundingClientRect().left:null};
  // it starts under the big drop, where that drop lies on the paper
- let x=innerWidth/2-B;segs.push({s:{near:1,fall:1},box:document.getElementById("fall"),P:curve([],x,(FREE+.44)*H+LYING()*1.05,x,document.getElementById("fall").getBoundingClientRect().height+1)});
+ let x=innerWidth/2-B;segs.push({s:{near:1,fall:1},box:document.getElementById("fall"),P:curve([],x,(FREE+.44)*H+LYING()*1.05,x,document.getElementById("fall").getBoundingClientRect().height+1)});{const F=segs[0].P,y0=F[0][1],big=narrow?6.4:10;F.forEach(p=>p[2]=mix(1.5,big,smooth(c01((p[1]-y0)/(H*.085)))))}
  scenes.forEach((s,i)=>{const P=[],box=s.stage||s.el,bh=s.stage?H:s.h,nk=scenes[i+1]?.k,out=narrow?edge:nk==="metro"||nk==="seismo"?W*.87:W/2,add=(o={})=>segs.push({s,box,P,...o});
   if(s.k==="trait"){const o=LINES[s.el.dataset.line],c=s.el.querySelector(".his"),b=c.getBoundingClientRect(),t=s.stage.getBoundingClientRect(),X=b.left-t.left,Y=b.top-t.top,ix=X+o.in[0]*b.width,iy=Y+o.in[1]*b.height,ex=X+o.out[0]*b.width,ey=Y+o.out[1]*b.height;s.c=c;s.o=o;s.iy=iy;
    if(narrow){const hb=s.el.querySelector("header").getBoundingClientRect().bottom-t.top+6;curve(P,x,0,edge,Math.min(60,hb));curve(P,edge,Math.min(60,hb),edge,hb);curve(P,edge,hb,ix,iy)}else curve(P,x,0,ix,iy);add({into:1});x=narrow?edge:ex<W/2?W*.42:W*.58;segs.push({s,box,P:curve([],ex,ey-2,x,H),from:.84,ink:1})}
@@ -226,7 +226,7 @@ function life(){const B=BAR(),H=vh(),W=WIDE(),c=th(),d=sharp(2),x=c.getContext("
  segs.forEach((g,i)=>{if(!g.s.near||g.s.fall&&(hit<.3&&Y<FREE||Y<HIT+.3||Y>FREE+1.2)){g.at=g.s.near?1e9:g.s.top>0?-1:1e9;return}
   const top=g.s.fall&&Y<FREE?-FREE*H:g.box.getBoundingClientRect().top,a=g.P[0],z=g.P[g.P.length-1];let at=H*head-top;if(g.relief&&at<z[1]&&(g.s.el.flood||0)<a[1])at=-1;if(g.from){const k=g.ink?smooth(c01(((g.s.el.ink||0)-.4)/.6)):c01((g.s.m-g.from)/(1-g.from));if(!g.ink||at<z[1])at=k?Math.min(at,mix(a[1],z[1],k)):-1}
   g.far=Math.max(g.far??-1e9,at);g.at=at+(g.far-at)*keep;if(g.at<=a[1])return;const light=g.s.k==="night"||g.s.k==="glass";g.c=light?"#ffd95a":css;g.top=top;if(g.fig){if(g.P[0][1]+top<H*1.4&&g.P[1][1]+top>-H*.4)grow(x,g,top,g.c)}else stroke(x,g.P,g.at,top,g.c,base);});
- document.querySelectorAll(".mond>*:not(.on)").forEach(e=>{const r=e.getBoundingClientRect();if(r.top<H*.82&&r.bottom>-H){e.classList.add("on");const el=e.parentNode.parentNode;(el.seen??=new Set).add(e.n)}});
+ document.querySelectorAll(".mond>*:not(.on)").forEach(e=>{const r=e.getBoundingClientRect();if(r.top<H*(e.closest("#contact")?1:.82)&&r.bottom>-H){e.classList.add("on");const el=e.parentNode.parentNode;(el.seen??=new Set).add(e.n)}});
  chrome_(c,d,off,tall);if(shake>.4)wake()}
 
 const ACT={

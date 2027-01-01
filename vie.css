@@ -115,4 +115,5 @@ footer{margin-top:16vh;font-size:.95rem;line-height:1.5}footer p{max-width:62ch}
 @media(min-width:761px){.contact>*:not(.mond){max-width:calc(50vw - var(--edge) - 40px)}}   /* the words stay in their half, so the paintings beside them can be touched */
 
 /* the figures between the families need room; on the phone the wall of paintings hangs under the words */
-.all>p+h3{margin-top:84vh}@media(max-width:760px){.all>h3,.all>p+h3{margin-top:calc(58vh + 140px)}.contact{padding-bottom:calc(130vw + 7vh)}}
+@media(min-width:761px){.contact{min-height:100vh;box-sizing:border-box;padding-top:max(132px,15vh)}}.all>p+h3{margin-top:84vh}@media(max-width:760px){.all>h3,.all>p+h3{margin-top:calc(58vh + 140px)}.contact{padding-bottom:calc(130vw + 7vh)}}
+@media(min-width:761px){.all>p{max-width:min(40ch,calc(50vw - var(--edge) - 40px))}}

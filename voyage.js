@@ -39,7 +39,7 @@ vec3 wet(vec3 N,vec2 at){vec3 r=2.*N.z*N-vec3(0.,0.,1.);float cs=cos(spin),sn=si
    float win=0.;for(int i=0;i<3;i++){float b=float(i)*2.1+.5;vec3 W=vec3(sin(b),-.42,cos(b));vec3 X=vec3(cos(b),0.,-sin(b));float z=dot(e3,W);vec2 p=vec2(dot(e3,X),e3.y+.42)/max(z,.05);win+=step(.05,z)*smoothstep(.34,.18,abs(p.x))*smoothstep(.66,.44,abs(p.y));}
    vec3 g=vec3(.012,.011,.013)+F*vec3(.92,.93,.95)*(.75-.35*N.y)+win*(.24+F)*vec3(1.,.99,.97);
    // inside the ink: his colours, deep down, behind moving veils
-   vec2 i2=N.xy*.30/(.55+N.z)+at;float veil=smoothstep(.36,.78,fbm(i2*5.+vec2(spin*.55,T*.10)));vec3 deep=texture2D(paint,fract(vec2(.5+i2.y*.8,.5+i2.x*.8+spin*.05))).rgb;g+=deep*deep*veil*1.25*pow(N.z,1.3);
+   vec2 i2=N.xy*.30/(.55+N.z)+at;float veil=smoothstep(.36,.78,fbm(i2*5.+vec2(spin*.55,T*.10)));vec3 deep=texture2D(paint,1.-abs(1.-2.*fract(.5*vec2(.5+i2.y*.8,.5+i2.x*.8+spin*.05)))).rgb;g+=deep*deep*veil*1.25*pow(N.z,1.3);
    g+=vec3(.10,.10,.11)*pow(max(0.,N.y),3.)*(1.-F);                                                                               // light coming back from the paper
    return g;}
 // the splash: the ink is pressed flat, throws arms and drops, and comes to rest. Gives how deep we are inside it, and how wide its round rim is
