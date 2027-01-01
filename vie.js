@@ -124,17 +124,6 @@ function zigLay(){const el=document.querySelector(".zig"),W=WIDE(),wide=innerWid
 function zigzag(s,x,out,W){const u=W/100,V=[[x,0],...CORNERS.map(p=>[p[0]*u,p[1]*u]),[out-7*u,s.h-9*u],[out-1.6*u,s.h-4.5*u],[out-.3*u,s.h-2*u],[out,s.h]],P=[],cut=new Set,at=[];V.forEach((b,i)=>{at.push(P.length);if(i===V.length-1)return P.push(b);if(i&&i<V.length-5)cut.add(P.length);const c=V[i+1],L=Math.hypot(c[0]-b[0],c[1]-b[1]),n=Math.max(2,Math.round(L/6)),X=(c[0]-b[0])/L,Y=(c[1]-b[1])/L;for(let j=0;j<n;j++){const t=j/n,k=i>V.length-5?0:Math.sin(t*Math.PI)*u*((i%2?.9:-.7)+.35*Math.sin(t*9+i*2)+.16*Math.sin(t*23+i));P.push([b[0]+(c[0]-b[0])*t-Y*k,b[1]+(c[1]-b[1])*t+X*k])}});
  let m=-1e9;const key=P.map(p=>m=Math.max(m,p[1])),marks=[...s.el.querySelectorAll(".work")].map(e=>{const y=e.offsetTop+e.offsetHeight*.25;let i=key.findIndex(k=>k>=y);return{e,at:i<0?P.length-1:i}});const big=W*.0185,thin=10,wide=i=>mix(thin,big,smooth(c01((i-at[0])/(at[2]-at[0])))*(1-smooth(c01((i-at[5]+(at[5]-at[4])*.35)/(P.length-1-at[5]+(at[5]-at[4])*.35)))));return{P,key,marks,cut,fill:[at[3],at[5]],wide,head:HEAD}}
 
-// The workshop: behind the paintings the line opens into large figures, one below the other, and runs together again. They grow with the scrolling, then they stand still.
-// A figure is a list of strands; a strand = points [x from -1 to 1, y from 0 to 1], its width, and whether it bends (1) or breaks (0)
-const RIBBON=()=>Array.from({length:15},(_,i)=>{const k=i/14*2-1,p=[];for(let j=0;j<=28;j++){const t=j/28,e=Math.sin(Math.PI*t);p.push([e*(.68*Math.sin(t*6.283+.35)*(1-.25*k)+.33*k*Math.cos(t*9.425)),t])}return[p,i%7?2.4:6.5,1]}),
- ROOMS=()=>{const L=[];for(const d of[-1,1])for(let i=0;i<7;i++){const k=(i+1)/7,a=.40*(1-k)+.03,q=d>0?k:k*.86,z=d>0?.62:.44;L.push([[[0,0],[0,a],[d*q,a],[d*q,z+(1-z)*.16*k],[d*q*.46,z+(1-z)*.16*k],[d*q*.46,1-a*.5],[0,1-a*.5],[0,1]],i===6?7:i%3?2.4:5,0])}return L},
- SUN=z_=>{const L=[],n=52,R=.15*z_;for(let i=0;i<n;i++){const a=i/n*6.2832+.06,q=i%4?i%2?.62:.80:1,c=Math.cos(a),s=Math.sin(a),z=[c*q,.5+s*.5*Math.min(1,q+.06)],o=[c*R,.5+s*.15];L.push([s<0?[z,o]:[o,z],i%4?2.2:5,0])}for(const d of[-1,1])for(const k of[1,.72,.46])L.push([Array.from({length:13},(_,j)=>{const t=j/12*Math.PI;return[d*Math.sin(t)*R*k,.5-Math.cos(t)*.15*k]}),k===1?6:2.4,1]);L.push([[[0,0],[0,.35]],7,0],[[[0,.65],[0,1]],7,0]);return L},
- FIGURES=[z=>[...ROOMS(),...SUN(z)],RIBBON];
-function figure(n,cx,y0,A,h,narrow){const f=narrow?.62:1;return FIGURES[n%FIGURES.length](h/A).map(([V,w,bend])=>{const Q=V.map(p=>[cx+p[0]*A,y0+p[1]*h]),P=[];for(let i=0;i<Q.length-1;i++){const a=Q[Math.max(0,i-1)],b=Q[i],c=Q[i+1],d=Q[Math.min(Q.length-1,i+2)],L=Math.hypot(c[0]-b[0],c[1]-b[1]);if(L<1)continue;const m=Math.max(2,Math.round(L/(bend?8:28)));
-  for(let j=0;j<=m;j++){if(j===m&&bend&&i<Q.length-2)break;const t=j/m,q=k=>bend?.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t):b[k]+(c[k]-b[k])*t;P.push([q(0),q(1),w*f,!bend&&!j])}}
-  let s=0;P.forEach((p,i)=>p.push(s+=i?Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1]):0));return P})}
-function grow(x,g,oy,col){const k=c01((g.at-g.P[0][1])/(g.P[1][1]-g.P[0][1])),p=new Way;for(const S of g.fig){const to=S[S.length-1][4]*k;let q=null;for(const e of S){const[a,b,w,cut,at]=e;if(at>to){const u=(to-q[4])/(at-q[4]||1);p.lineTo(mix(q[0],a,u),mix(q[1],b,u)+oy,w);break}if(!q||cut)p.moveTo(a,b+oy,w);else p.lineTo(a,b+oy,w);q=e}}ink_(x,p,col,3)}
-
 function layLife(){dreamLay();zigLay();const B=BAR(),W=WIDE(),H=vh(),narrow=innerWidth<760,edge=narrow?W*.05:W*.06;
 
  scenes=[...document.querySelectorAll("#story>section:not(#fall)")].map(el=>({el,k:el.classList[0],stage:el.querySelector(".stage"),h:el.offsetHeight}));segs=[];
@@ -145,9 +134,9 @@ function layLife(){dreamLay();zigLay();const B=BAR(),W=WIDE(),H=vh(),narrow=inne
  scenes.forEach((s,i)=>{const P=[],box=s.stage||s.el,bh=s.stage?H:s.h,nk=scenes[i+1]?.k,out=narrow?edge:nk==="metro"||nk==="seismo"?W*.87:W/2,add=(o={})=>segs.push({s,box,P,...o});
   if(s.k==="trait"){const o=LINES[s.el.dataset.line],c=s.el.querySelector(".his"),b=c.getBoundingClientRect(),t=s.stage.getBoundingClientRect(),X=b.left-t.left,Y=b.top-t.top,ix=X+o.in[0]*b.width,iy=Y+o.in[1]*b.height,ex=X+o.out[0]*b.width,ey=Y+o.out[1]*b.height;s.c=c;s.o=o;s.iy=iy;
    if(narrow){const hb=s.el.querySelector("header").getBoundingClientRect().bottom-t.top+6;curve(P,x,0,edge,Math.min(60,hb));curve(P,edge,Math.min(60,hb),edge,hb);curve(P,edge,hb,ix,iy)}else curve(P,x,0,ix,iy);add({into:1});x=narrow?edge:ex<W/2?W*.42:W*.58;segs.push({s,box,P:curve([],ex,ey-2,x,H),from:.84,ink:1})}
-  else if(s.el.id==="atelier"){const c=W/2,f=s.el.querySelector("h3"),y0=f.offsetTop-10,n=Math.max(2,Math.round((s.h-y0)/(H*(narrow?.95:1.25)))),z=(s.h-y0-70)/n;if(narrow){const q=f.previousElementSibling,b=q.offsetTop+q.offsetHeight+8;curve(P,x,0,edge,60);curve(P,edge,60,edge,b);curve(P,edge,b,c,y0)}else curve(P,x,0,c,y0);add();
-    for(let i=0;i<n;i++){const a=y0+i*z;segs.push({s,box,P:[[c,a],[c,a+z]],fig:figure(i,c,a,W*(narrow?.47:.485),z,narrow)})}const m=narrow?edge:c;segs.push({s,box,P:curve([],c,s.h-71,m,s.h)});x=m}
-  else if(s.el.id==="contact"){const m=narrow?edge:W/2,e=narrow?s.h-W*1.3:s.h*.5;curve(P,x,0,m,Math.min(150,e*.4));curve(P,m,Math.min(150,e*.4),m,e);add()}      // ends exactly in the corner of the black lines, straight above them
+  else if(s.el.id==="atelier"){const c=W/2,q=s.el.querySelector("h3").previousElementSibling,b=q.offsetTop+q.offsetHeight,B_=[...s.el.querySelectorAll(".band")].pop(),e=B_.offsetTop+B_.offsetHeight+12,m=narrow?edge:c;
+    if(narrow){curve(P,x,0,edge,60);curve(P,edge,60,edge,b)}else curve(P,x,0,c,b);P.forEach((p,i)=>p[2]=Math.max(.6,(narrow?6.4:10)*Math.min(1,2-2*i/(P.length-1))));add();const Q=curve([],m,e,m,s.h);Q.forEach((p,i)=>p[2]=Math.max(.6,(narrow?6.4:10)*Math.min(1,2*i/(Q.length-1))));segs.push({s,box,P:Q});x=m}      // the line runs out above the paintings and begins again below them
+   else if(s.el.id==="contact"){const m=narrow?edge:W/2,e=narrow?s.h-W*1.3:s.h*.5;curve(P,x,0,m,Math.min(150,e*.4));curve(P,m,Math.min(150,e*.4),m,e);add()}      // ends exactly in the corner of the black lines, straight above them
   else if(s.k==="flow"){const t=s.el.querySelector(".two,.entry"),i=s.el.querySelector(".name i");const nx=narrow?edge:i?i.getBoundingClientRect().left-s.el.getBoundingClientRect().left+i.offsetWidth/2:(t&&between(s,...t.children))??W*.09,c=narrow?Math.min(90,s.h*.2):Math.min(260,s.h*.28);o=s.el.getBoundingClientRect(),K=[...s.el.children].map(e=>e.getBoundingClientRect()).filter(r=>r.height),y0=Math.max(24,Math.min(c,Math.min(...K.map(r=>r.top))-o.top-14)),y1=Math.min(s.h-24,Math.max(s.h-c,Math.max(...K.map(r=>r.bottom))-o.top+14));curve(P,x,0,nx,y0);curve(P,nx,y0,nx,y1);curve(P,nx,y1,out,s.h);      // it only changes sides where nothing is written
   add();x=out}
   else if(s.k==="zig"&&!narrow){s.scrawl=zigzag(s,x,out,W);x=out}
@@ -177,30 +166,36 @@ function mondrian(){const H=vh(),narrow=innerWidth<760,t=narrow?5:8;
  make(c,({v,W,h_})=>{if(!narrow)v(W/2,h_*.5-4,h_,10)});well(c,narrow)}
 // The wall on Contact: a sliding puzzle without an end. Paintings move into the free space, some leave over the edge, new ones come in; a space always stays free. Whole paintings, nothing is cut off.
 const HUNG=["58_D6632771b","p49_226","47_D6632790b","p42_190","61_D6632765b","p40_181","57_DSCF4104","48_D6632759b","59_DSCF3997","p23_104","62_D6632753b","58_DSCF4113","p46_206","63_D6632776b","47_D6632779b","p17_76","59_D6632854b","61_DSCF1504"];
-const SLIDE=820,DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+const SLIDE=1150,DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
 function well(c,narrow){const X=narrow?0:WIDE()/2+5,w=WIDE()-X,h=narrow?w*1.3:c.offsetHeight,key=[narrow,w|0,h|0].join();if(c.well?.key===key)return;c.well?.el.remove();
  // a cell has the shape of most of his paintings; two cells side by side hold a wide one, four a large one
  let C=3,R=3,best=9;for(let a=3;a<10;a++)for(let b=3;b<8;b++){const q=Math.abs(Math.log(w/a/(h/b)/.765))*4+Math.abs(Math.log(w/a/(narrow?98:Math.max(138,w/5.4))));if(q<best){best=q;C=a;R=b}}
  const el=document.createElement("div"),cw=w/C,ch=h/R,all=ROWS.flatMap(r=>r[1]).sort(()=>Math.random()-.5).sort((a,b)=>HUNG.includes(b[0])-HUNG.includes(a[0])),near=(r,k)=>all.filter(q=>Math.abs(Math.log(q[1]/q[2]/r))<k).map(q=>q[0]),one=near(cw/ch,.13),two=near(2*cw/ch,.16);
  el.className="well";el.style.cssText=`left:${X}px;top:${c.offsetHeight-h}px;width:${w}px;height:${h}px`;c.prepend(el);
- const S=c.well={key,el,C,R,cw,ch,narrow,T:[],tick:0,next(W_){const L=W_===2?two:one,i=L.findIndex(n=>!S.T.some(t=>t.n===n));if(i<0)return null;const n=L.splice(i,1)[0];L.push(n);return n}};
+ const S=c.well={key,el,C,R,cw,ch,narrow,T:[],tick:0,warm:{},next(W_){const L=W_===2?two:one,i=L.findIndex(n=>!S.T.some(t=>t.n===n));if(i<0)return null;const n=L.splice(i,1)[0];L.push(n);L.slice(0,3).forEach(q=>S.warm[q]??=Object.assign(new Image,{src:`wall/${q}.jpg`}));return n}};
  const put=(x,y,a,b)=>{const t=w_hang(S,x,y,a,b);if(t)S.T.push(t)};put(1,R>3?1:0,2,2);if(two.length)put(C-2,R-1,2,1);for(let y=0;y<R;y++)for(let x=0;x<C;x++)if(!at_(S,x,y)&&!(y===0&&x>=C-2))put(x,y,1,1)}
 const at_=(S,x,y)=>S.T.find(t=>x>=t.x&&x<t.x+t.w&&y>=t.y&&y<t.y+t.h);
 const w_place=(S,t)=>t.e.style.transform=`translate(${t.x*S.cw}px,${t.y*S.ch}px)`;
 function w_hang(S,x,y,w,h){const n=S.next(w===2&&h===1?2:1);if(!n)return null;const e=document.createElement("button"),t={n,x,y,w,h,e,was:0};e.className="work";e.dataset.n=n;e.ariaLabel=window.english?english("Voir l’œuvre en grand"):"Voir l’œuvre en grand";e.style.width=w*S.cw+"px";e.style.height=h*S.ch+"px";e.innerHTML=`<img src="wall/${n}.jpg" alt="" decoding="async" draggable="false">`;w_place(S,t);S.el.append(e);return t}
 // what can move now: [painting, direction, does it leave]. "shut" = cells that are being left at this moment
-function w_moves(S,shut){const O=[];for(const t of S.T){if(t.fresh||t.e.matches(":hover,:focus-visible"))continue;for(const[dx,dy]of DIRS){if(t.back===dx+","+dy&&S.tick-t.was<9)continue;
+function w_moves(S,shut){const O=[];for(const t of S.T){if(t.fresh||t.was===S.tick||t.e.matches(":hover,:focus-visible"))continue;for(const[dx,dy]of DIRS){if(t.back===dx+","+dy&&S.tick-t.was<9)continue;
   const edge=dx>0?t.x+t.w===S.C:dx<0?t.x===0&&S.narrow:dy>0?t.y+t.h===S.R:t.y===0&&!S.narrow;if(edge){O.push([t,dx,dy,1]);continue}
   let ok=1;for(let i=0;i<(dx?t.h:t.w);i++){const x=dx>0?t.x+t.w:dx<0?t.x-1:t.x+i,y=dy>0?t.y+t.h:dy<0?t.y-1:t.y+i;if(x<0||y<0||x>=S.C||y>=S.R||at_(S,x,y)||shut.has(x+","+y)){ok=0;break}}if(ok)O.push([t,dx,dy,0])}}return O}
 // the places at an open edge where a new painting fits, the largest first
 function w_gates(S,shut){for(const[w,h]of[[2,2],[2,1],[1,1]]){const O=[];for(let y=0;y+h<=S.R;y++)for(let x=0;x+w<=S.C;x++){let ok=1;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(at_(S,x+i,y+j)||shut.has((x+i)+","+(y+j)))ok=0;if(!ok)continue;if(x+w===S.C)O.push([x,y,w,h,1,0]);if(x===0&&S.narrow)O.push([x,y,w,h,-1,0]);if(y+h===S.R)O.push([x,y,w,h,0,1]);if(y===0&&!S.narrow)O.push([x,y,w,h,0,-1])}if(O.length)return O[Math.floor(Math.random()*O.length)]}return null}
+// one painting starts, the ones behind it follow in the same direction at the same moment, like a train, and a new one closes the row if it began at an open edge
 function w_shift(S){S.tick++;const shut=new Set,free=()=>S.C*S.R-S.T.reduce((a,t)=>a+t.w*t.h,0),leave=t=>{for(let j=0;j<t.h;j++)for(let i=0;i<t.w;i++)shut.add((t.x+i)+","+(t.y+j))};
- for(let k=0;k<2;k++){const f=free(),g=f>2&&(f>4||Math.random()<.45)?w_gates(S,shut):null;
-  if(g){const[x,y,w,h,dx,dy]=g,t=w_hang(S,x+dx*w,y+dy*h,w,h);if(!t)continue;t.x=x;t.y=y;t.fresh=1;t.was=S.tick;S.T.push(t);const go=()=>{t.e.offsetWidth;w_place(S,t);setTimeout(()=>t.fresh=0,SLIDE)};t.e.firstChild.decode().then(go,go);continue}
+ const enter=(x,y,w,h,dx,dy)=>{const t=w_hang(S,x-dx*w,y-dy*h,w,h);if(!t)return;t.x=x;t.y=y;t.fresh=1;t.was=S.tick;t.back=-dx+","+-dy;S.T.push(t);const go=()=>{t.e.offsetWidth;w_place(S,t);setTimeout(()=>t.fresh=0,SLIDE)};t.e.firstChild.decode().then(go,go)};
+ for(let k=0;k<2;k++){const f=free(),g=f>2&&(f>3||Math.random()<.75)?w_gates(S,shut):null;
+  if(g){enter(g[0],g[1],g[2],g[3],-g[4],-g[5]);continue}
   const M=w_moves(S,shut),inside=M.filter(m=>!m[3]),out=M.filter(m=>m[3]),L=f<=2&&!k&&Math.random()<.4||!inside.length&&f<=3?out:inside;if(!L.length)continue;
-  const[t,dx,dy,off]=L.map(m=>[Math.random()*(S.tick-m[0].was+1)*(m[3]?1:m[0].w*m[0].h),m]).sort((a,b)=>b[0]-a[0])[0][1];leave(t);t.was=S.tick;t.back=-dx+","+-dy;t.x+=dx*(off?t.w:1);t.y+=dy*(off?t.h:1);w_place(S,t);
-  if(off){S.T.splice(S.T.indexOf(t),1);setTimeout(()=>t.e.remove(),SLIDE+60)}}}
-let w_sliding=0;function w_slide(){const c=document.getElementById("contact"),r=c.well?.el.getBoundingClientRect();if(!r||document.hidden||r.top>innerHeight||r.bottom<0){w_sliding=0;return}if(!large.open)w_shift(c.well);w_sliding=setTimeout(w_slide,SLIDE+90)}
+  const[t,dx,dy,off]=L.map(m=>[Math.random()*(S.tick-m[0].was+1)*(m[3]?1:m[0].w*m[0].h),m]).sort((a,b)=>b[0]-a[0])[0][1],n=off?dx?t.w:t.h:1;
+  let q=t,x,y;for(;;){x=q.x;y=q.y;leave(q);q.was=S.tick;q.back=-dx+","+-dy;q.x+=dx*n;q.y+=dy*n;w_place(S,q);
+   const b=at_(S,dx>0?x-1:dx<0?x+q.w:x,dy>0?y-1:dy<0?y+q.h:y);if(!b||b===q||b.fresh||b.was===S.tick||b.e.matches(":hover,:focus-visible")||(dx?b.y!==y||b.h!==q.h:b.x!==x||b.w!==q.w))break;q=b}
+  if(off){S.T.splice(S.T.indexOf(t),1);setTimeout(()=>t.e.remove(),SLIDE+60)}
+  // the free cells behind the last one
+  const w=dx?n:q.w,h=dy?n:q.h,X=dx<0?x+q.w-n:x,Y_=dy<0?y+q.h-n:y,open=dx>0?X===0&&S.narrow:dx<0?X+w===S.C:dy>0?Y_===0&&!S.narrow:Y_+h===S.R;if(open&&!(w===1&&h===2)&&free()-w*h>=1)enter(X,Y_,w,h,dx,dy)}}
+let w_sliding=0;function w_slide(){const c=document.getElementById("contact"),r=c.well?.el.getBoundingClientRect();if(!r||document.hidden||r.top>innerHeight||r.bottom<0){w_sliding=0;return}if(!large.open)w_shift(c.well);w_sliding=setTimeout(w_slide,SLIDE+40)}
 // Height lines, like on a map: the yellow line spreads into them. The land rises with the distance from the paintings, so the lines run around each one and never over it.
 function relief(el,W,h,H,narrow){const o=el.getBoundingClientRect(),R=[...el.querySelectorAll(".work")].map(e=>{const r=e.getBoundingClientRect();return[(r.left+r.right)/2-o.left,(r.top+r.bottom)/2-o.top,r.width/2,r.height/2]}),G=narrow?6:9,gap=narrow?15:25,free=narrow?13:30,A=H*.13,Z=h-H*.13,
   hash=(a,b)=>{const q=Math.sin(a*127.1+b*311.7)*43758.5453;return q-Math.floor(q)},vn=(x,y)=>{const a=Math.floor(x),b=Math.floor(y),u=smooth(x-a),v=smooth(y-b);return mix(mix(hash(a,b),hash(a+1,b),u),mix(hash(a,b+1),hash(a+1,b+1),u),v)},
@@ -231,7 +226,7 @@ function life(){const B=BAR(),H=vh(),W=WIDE(),c=th(),d=sharp(2),x=c.getContext("
  const from=.44+LYING()*1.05/H,head=Y<FREE?mix(from,.6,smooth(span(Y,HIT+.3,FREE))):mix(.6,HEAD,smooth(span(Y,FREE,FREE+.6))),keep=smooth(span(Y,FREE,FREE+.5));
  segs.forEach((g,i)=>{if(!g.s.near||g.s.fall&&(hit<.3&&Y<FREE||Y<HIT+.3||Y>FREE+1.2)){g.at=g.s.near?1e9:g.s.top>0?-1:1e9;return}
   const top=g.s.fall&&Y<FREE?-FREE*H:g.box.getBoundingClientRect().top,a=g.P[0],z=g.P[g.P.length-1];let at=H*head-top;if(g.relief&&at<z[1]&&(g.s.el.flood||0)<a[1])at=-1;if(g.from){const k=g.ink?smooth(c01(((g.s.el.ink||0)-.4)/.6)):c01((g.s.m-g.from)/(1-g.from));if(!g.ink||at<z[1])at=k?Math.min(at,mix(a[1],z[1],k)):-1}
-  g.far=Math.max(g.far??-1e9,at);g.at=at+(g.far-at)*keep;if(g.at<=a[1])return;const light=g.s.k==="night"||g.s.k==="glass";g.c=light?"#ffd95a":css;g.top=top;if(g.fig){if(g.P[0][1]+top<H*1.4&&g.P[1][1]+top>-H*.4)grow(x,g,top,g.c)}else stroke(x,g.P,g.at,top,g.c,base);});
+  g.far=Math.max(g.far??-1e9,at);g.at=at+(g.far-at)*keep;if(g.at<=a[1])return;const light=g.s.k==="night"||g.s.k==="glass";g.c=light?"#ffd95a":css;g.top=top;stroke(x,g.P,g.at,top,g.c,base);});
  document.querySelectorAll(".mond>*:not(.on)").forEach(e=>{const r=e.getBoundingClientRect();if(r.top<H*(e.closest("#contact")?1:.82)&&r.bottom>-H){e.classList.add("on");const el=e.parentNode.parentNode;(el.seen??=new Set).add(e.n)}});
  chrome_(c,d,off,tall);if(shake>.4)wake()}
 
