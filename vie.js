@@ -142,7 +142,7 @@ function life(){const B=BAR(),H=vh(),W=innerWidth-B,c=th(),d=Math.min(devicePixe
  // the line runs out of the splash. Until the paper moves (FREE) it only reaches the edge of this first part, so its pieces always meet
  const from=.44+LYING()*1.05/H,head=Y<FREE?mix(from,.6,smooth(span(Y,HIT+.3,FREE))):mix(.6,HEAD,smooth(span(Y,FREE,FREE+.6))),keep=smooth(span(Y,FREE,FREE+.5));
  segs.forEach((g,i)=>{if(!g.s.near||g.s.fall&&(hit<.3&&Y<FREE||Y<HIT+.3||Y>FREE+1.2)){g.at=g.s.near?1e9:g.s.top>0?-1:1e9;return}
-  const top=g.s.fall&&Y<FREE?-FREE*H:g.box.getBoundingClientRect().top,a=g.P[0],z=g.P[g.P.length-1];let at=H*head-top;if(g.relief&&(g.s.el.flood||0)<a[1])at=-1;if(g.from){const k=g.ink?c01(((g.s.el.ink||0)-.9)/.1):c01((g.s.m-g.from)/(1-g.from));if(!g.ink||at<z[1])at=k?Math.min(at,mix(a[1],z[1],k)):-1}
+  const top=g.s.fall&&Y<FREE?-FREE*H:g.box.getBoundingClientRect().top,a=g.P[0],z=g.P[g.P.length-1];let at=H*head-top;if(g.relief&&at<z[1]&&(g.s.el.flood||0)<a[1])at=-1;if(g.from){const k=g.ink?c01(((g.s.el.ink||0)-.9)/.1):c01((g.s.m-g.from)/(1-g.from));if(!g.ink||at<z[1])at=k?Math.min(at,mix(a[1],z[1],k)):-1}
   g.far=Math.max(g.far??-1e9,at);g.at=at+(g.far-at)*keep;if(g.at<=a[1])return;const light=g.s.k==="night"||g.s.k==="glass";g.c=light?"#ffd95a":css;g.top=top;stroke(x,g.P,g.at,top,g.c,base);});
  document.querySelectorAll(".mond i:not(.on)").forEach(e=>{const r=e.getBoundingClientRect();if(r.top<H*.82&&r.bottom>-H){e.classList.add("on");const el=e.parentNode.parentNode;(el.seen??=new Set).add(e.n)}});
  if(shake>.4)wake()}
