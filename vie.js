@@ -124,6 +124,28 @@ function zigLay(){const el=document.querySelector(".zig"),W=WIDE(),wide=innerWid
 function zigzag(s,x,out,W){const u=W/100,V=[[x,0],...CORNERS.map(p=>[p[0]*u,p[1]*u]),[out-7*u,s.h-9*u],[out-1.6*u,s.h-4.5*u],[out-.3*u,s.h-2*u],[out,s.h]],P=[],cut=new Set,at=[];V.forEach((b,i)=>{at.push(P.length);if(i===V.length-1)return P.push(b);if(i&&i<V.length-5)cut.add(P.length);const c=V[i+1],L=Math.hypot(c[0]-b[0],c[1]-b[1]),n=Math.max(2,Math.round(L/6)),X=(c[0]-b[0])/L,Y=(c[1]-b[1])/L;for(let j=0;j<n;j++){const t=j/n,k=i>V.length-5?0:Math.sin(t*Math.PI)*u*((i%2?.9:-.7)+.35*Math.sin(t*9+i*2)+.16*Math.sin(t*23+i));P.push([b[0]+(c[0]-b[0])*t-Y*k,b[1]+(c[1]-b[1])*t+X*k])}});
  let m=-1e9;const key=P.map(p=>m=Math.max(m,p[1])),marks=[...s.el.querySelectorAll(".work")].map(e=>{const y=e.offsetTop+e.offsetHeight*.25;let i=key.findIndex(k=>k>=y);return{e,at:i<0?P.length-1:i}});const big=W*.0185,thin=10,wide=i=>mix(thin,big,smooth(c01((i-at[0])/(at[2]-at[0])))*(1-smooth(c01((i-at[5]+(at[5]-at[4])*.35)/(P.length-1-at[5]+(at[5]-at[4])*.35)))));return{P,key,marks,cut,fill:[at[3],at[5]],wide,head:HEAD}}
 
+// The workshop: before every family the line splits in the middle into many, they make one large figure and run together again. It grows with the scrolling, then it stands still.
+// A figure is a list of strands; a strand = points [x from -1 to 1, y from 0 to 1], its width, and whether it bends (1) or breaks (0)
+const FIGURES=[
+ // faces: a mask, with its eyes, nose and mouth
+ ()=>{const L=[];for(const d of[-1,1]){[1,.86,.73,.61,.5].forEach((k,i)=>L.push([[[0,0],[d*k*.55,.05+i*.012],[d*k*.98,.3],[d*k*.84,.64],[d*k*.36,.93-i*.012],[0,1]],i?2.6:6,1]));
+   for(const e of[-1,-.5,.5,1])L.push([[[0,0],[d*.07,.22],[d*.10,.36],[d*.24,.36+e*.13],[d*.40,.34]],Math.abs(e)>.6?4.6:2.2,1]);
+   L.push([[[0,0],[d*.035,.3],[d*.06,.52],[d*.10,.62],[0,.66]],4,1]);for(const e of[.70,.765,.83])L.push([[[0,.765],[d*.10,e],[d*.25,.755]],e===.765?2.2:4.4,1])}return L},
+ // charcoals: one wide ribbon that turns over twice
+ ()=>Array.from({length:15},(_,i)=>{const k=i/14*2-1,p=[];for(let j=0;j<=28;j++){const t=j/28,e=Math.sin(Math.PI*t);p.push([e*(.72*Math.sin(t*6.283+.35)*(1-.25*k)+.42*k*Math.cos(t*9.425)),t])}return[p,i%7?2.4:6.5,1]}),
+ // dreams: petals, two flowers one in the other
+ ()=>{const L=[];for(const d of[-1,1])for(let i=0;i<7;i++){const k=(i+1)/7;L.push([[[0,0],[d*k*.60,.10+.10*(1-k)],[d*k*.98,.27],[d*k*.42,.46],[0,.54],[-d*k*.30,.63],[-d*k*.62,.78],[-d*k*.34,.93],[0,1]],i===6?6:i===3?4:2.2,1])}return L},
+ // the forties: the zigzag of 1948, many times
+ ()=>{const L=[];for(const d of[-1,1])for(let i=0;i<6;i++){const k=(i+1)/6;L.push([[[0,0],[d*k,.17],[-d*k*.34,.36],[d*k*.80,.52],[-d*k*.50,.70],[d*k*.52,.85],[0,1]],i===5?7:i===2?4.4:2.3,0])}return L},
+ // the fifties: right angles, rooms in rooms
+ ()=>{const L=[];for(const d of[-1,1])for(let i=0;i<7;i++){const k=(i+1)/7,a=.40*(1-k)+.03,q=d>0?k:k*.86,z=d>0?.62:.44;L.push([[[0,0],[0,a],[d*q,a],[d*q,z+(1-z)*.16*k],[d*q*.46,z+(1-z)*.16*k],[d*q*.46,1-a*.5],[0,1-a*.5],[0,1]],i===6?7:i%3?2.4:5,0])}return L},
+ // the sixties: a sun, its rays meet in the middle
+ ()=>{const L=[],n=52;for(let i=0;i<n;i++){const a=i/n*6.2832+.06,q=i%4?i%2?.62:.80:1,c=Math.cos(a),s=Math.sin(a),z=[c*q,.5+s*.5*Math.min(1,q+.06)],o=[c*.13,.5+s*.15];L.push([s<0?[z,o]:[o,z],i%4?2.2:5,0])}for(const d of[-1,1])for(const k of[1,.72,.46])L.push([Array.from({length:13},(_,j)=>{const t=j/12*Math.PI;return[d*Math.sin(t)*.13*k,.5-Math.cos(t)*.15*k]}),k===1?6:2.4,1]);L.push([[[0,0],[0,.35]],7,0],[[[0,.65],[0,1]],7,0]);return L}];
+function figure(n,cx,y0,A,h,narrow){const f=narrow?.62:1;return FIGURES[n%FIGURES.length]().map(([V,w,bend])=>{const Q=V.map(p=>[cx+p[0]*A,y0+p[1]*h]),P=[];for(let i=0;i<Q.length-1;i++){const a=Q[Math.max(0,i-1)],b=Q[i],c=Q[i+1],d=Q[Math.min(Q.length-1,i+2)],L=Math.hypot(c[0]-b[0],c[1]-b[1]);if(L<1)continue;const m=Math.max(2,Math.round(L/(bend?8:28)));
+  for(let j=0;j<=m;j++){if(j===m&&bend&&i<Q.length-2)break;const t=j/m,q=k=>bend?.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t):b[k]+(c[k]-b[k])*t;P.push([q(0),q(1),w*f,!bend&&!j])}}
+  let s=0;P.forEach((p,i)=>p.push(s+=i?Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1]):0));return P})}
+function grow(x,g,oy,col){const k=c01((g.at-g.P[0][1])/(g.P[1][1]-g.P[0][1])),p=new Way;for(const S of g.fig){const to=S[S.length-1][4]*k;let q=null;for(const e of S){const[a,b,w,cut,at]=e;if(at>to){const u=(to-q[4])/(at-q[4]||1);p.lineTo(mix(q[0],a,u),mix(q[1],b,u)+oy,w);break}if(!q||cut)p.moveTo(a,b+oy,w);else p.lineTo(a,b+oy,w);q=e}}ink_(x,p,col,3)}
+
 function layLife(){dreamLay();zigLay();const B=BAR(),W=WIDE(),H=vh(),narrow=innerWidth<760,edge=narrow?W*.05:W*.06;
 
  scenes=[...document.querySelectorAll("#story>section:not(#fall)")].map(el=>({el,k:el.classList[0],stage:el.querySelector(".stage"),h:el.offsetHeight}));segs=[];
@@ -134,8 +156,10 @@ function layLife(){dreamLay();zigLay();const B=BAR(),W=WIDE(),H=vh(),narrow=inne
  scenes.forEach((s,i)=>{const P=[],box=s.stage||s.el,bh=s.stage?H:s.h,nk=scenes[i+1]?.k,out=narrow?edge:nk==="metro"||nk==="seismo"?W*.87:W/2,add=(o={})=>segs.push({s,box,P,...o});
   if(s.k==="trait"){const o=LINES[s.el.dataset.line],c=s.el.querySelector(".his"),b=c.getBoundingClientRect(),t=s.stage.getBoundingClientRect(),X=b.left-t.left,Y=b.top-t.top,ix=X+o.in[0]*b.width,iy=Y+o.in[1]*b.height,ex=X+o.out[0]*b.width,ey=Y+o.out[1]*b.height;s.c=c;s.o=o;s.iy=iy;
    if(narrow){const hb=s.el.querySelector("header").getBoundingClientRect().bottom-t.top+6;curve(P,x,0,edge,Math.min(60,hb));curve(P,edge,Math.min(60,hb),edge,hb);curve(P,edge,hb,ix,iy)}else curve(P,x,0,ix,iy);add({into:1});x=narrow?edge:ex<W/2?W*.42:W*.58;segs.push({s,box,P:curve([],ex,ey-2,x,H),from:.84,ink:1})}
-  else if(s.el.id==="atelier"){const m=narrow?edge:W/2;curve(P,x,0,m,80);curve(P,m,80,m,s.h);add();x=m}
-  else if(s.el.id==="contact"){const m=narrow?edge:W/2,e=s.h*.5-(narrow?0:3.5);curve(P,x,0,m,Math.min(150,e*.4));curve(P,m,Math.min(150,e*.4),m,e);add()}      // ends exactly in the corner of the black lines, straight above them
+  else if(s.el.id==="atelier"){const m=narrow?edge:W/2,c=W/2,turn=narrow?70:0;let Q=curve(P,x,0,m,80),y=80;
+    s.el.querySelectorAll("h3").forEach((e,i)=>{const b=e.previousElementSibling,y0=b.offsetTop+b.offsetHeight+(narrow?24:H*.05),y1=e.offsetTop-(narrow?18:H*.045)-turn;curve(Q,m,y,m,y0-2);if(turn)curve(Q,m,y0-2,c,y0+turn);const a=y0+turn;segs.push({s,box,P:Q});
+     segs.push({s,box,P:[[c,a],[c,y1]],fig:figure(i,c,a,W*(narrow?.43:.45),y1-a,narrow)});Q=[];y=y1;if(turn){curve(Q,c,y1,m,y1+turn);y=y1+turn}});curve(Q,m,y,m,s.h);segs.push({s,box,P:Q});x=m}
+  else if(s.el.id==="contact"){const m=narrow?edge:W/2,e=narrow?s.h-W*1.3:s.h*.5;curve(P,x,0,m,Math.min(150,e*.4));curve(P,m,Math.min(150,e*.4),m,e);add()}      // ends exactly in the corner of the black lines, straight above them
   else if(s.k==="flow"){const t=s.el.querySelector(".two,.entry"),i=s.el.querySelector(".name i");const nx=narrow?edge:i?i.getBoundingClientRect().left-s.el.getBoundingClientRect().left+i.offsetWidth/2:(t&&between(s,...t.children))??W*.09,c=narrow?Math.min(90,s.h*.2):Math.min(260,s.h*.28);o=s.el.getBoundingClientRect(),K=[...s.el.children].map(e=>e.getBoundingClientRect()).filter(r=>r.height),y0=Math.max(24,Math.min(c,Math.min(...K.map(r=>r.top))-o.top-14)),y1=Math.min(s.h-24,Math.max(s.h-c,Math.max(...K.map(r=>r.bottom))-o.top+14));curve(P,x,0,nx,y0);curve(P,nx,y0,nx,y1);curve(P,nx,y1,out,s.h);      // it only changes sides where nothing is written
   add();x=out}
   else if(s.k==="zig"&&!narrow){s.scrawl=zigzag(s,x,out,W);x=out}
@@ -153,7 +177,7 @@ const INK="#0d0c0c";
 function mondrian(){const H=vh(),narrow=innerWidth<760,t=narrow?5:8;
  const make=(el,f)=>{if(!el)return;el.querySelector(".mond")?.remove();const o=el.getBoundingClientRect(),W=o.width,D=document.createElement("div"),R=e=>{const r=e.getBoundingClientRect();return{l:r.left-o.left,r:r.right-o.left,t:r.top-o.top,b:r.bottom-o.top}};D.className="mond";let n=0;
   const put=(k,x,y,w,h,c=INK)=>{if(w<3||h<3)return;const e=document.createElement("i");e.className=k;e.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${c}`;if(el.seen?.has(n))e.classList.add("on");e.n=n++;D.append(e)},
-   h=(y,a=0,b=W,w=t)=>put("h",a,y-w/2,b-a,w),v=(x,a,b,w=t)=>put("v",x-w/2,a,w,b-a),field=(a,c,b,d,n_)=>{const e=document.createElement("button"),[iw,ih]=ROWS.flatMap(r=>r[1]).find(q=>q[0]===n_).slice(1),pad=narrow?12:22,k=Math.min((b-a-2*pad)/iw,(d-c-2*pad)/ih);e.className="f work";e.dataset.n=n_;e.ariaLabel="Voir l’œuvre en grand";e.style.cssText=`left:${(a+b-iw*k)/2}px;top:${(c+d-ih*k)/2}px;width:${iw*k}px;height:${ih*k}px`;e.innerHTML=`<img src="wall/${n_}.jpg" alt="" loading="lazy" decoding="async">`;if(el.seen?.has(n))e.classList.add("on");e.n=n++;D.append(e)};f({h,v,field,R,W,h_:o.height,H});el.prepend(D)};
+   h=(y,a=0,b=W,w=t)=>put("h",a,y-w/2,b-a,w),v=(x,a,b,w=t)=>put("v",x-w/2,a,w,b-a),field=(a,c,b,d,n_)=>{const e=document.createElement("button");e.className="f work";e.dataset.n=n_;e.ariaLabel="Voir l’œuvre en grand";e.style.cssText=`left:${a}px;top:${c}px;width:${b-a}px;height:${d-c}px`;e.innerHTML=`<img src="wall/${n_}.jpg" alt="" loading="lazy" decoding="async">`;if(el.seen?.has(n))e.classList.add("on");e.n=n++;D.append(e)};f({h,v,field,R,W,h_:o.height,H});el.prepend(D)};
  const q=document.querySelectorAll("#story>.hang")[0];
  make(q,({h,v,field,R,W,h_,H})=>{const rows=[...q.querySelectorAll(".row")];if(narrow){const d=[...q.querySelectorAll(".row>div")].map(R);d.forEach((r,i)=>{if(!i)return;const y=(d[i-1].b+r.t)/2;h(y,0,W,i%2?t:t*.6)});return}
   const a=[...rows[0].querySelectorAll(".work img")].map(R),b=[...rows[1].querySelectorAll(".work img")].map(R),A=R(rows[0]),C=R(rows[1]),y0=A.t-H*.10,y1=(A.b+C.t)/2,y2=C.b+H*.10,g=34,m1=(a[1].r+a[2].l)/2,m2=(b[0].r+b[1].l)/2,x1=a[0].l-g,x2=b[2].r+g,x3=Math.min(W-26,a[2].r+g),y3=y1+(y2-y1)*.38;
@@ -162,7 +186,15 @@ function mondrian(){const H=vh(),narrow=innerWidth<760,t=narrow?5:8;
  make(p,({h,v,field,R,W,H})=>{const E=[...p.querySelectorAll(".entry")],r=E.map(e=>{const c=document.createRange();c.selectNodeContents(e.firstElementChild);return{...R(e),x:R(c).r}}),mid=narrow?W:W/2;
   r.forEach((e,i)=>{const top=i?(r[i-1].b+e.t)/2:e.t-H*.045,bot=i<r.length-1?(e.b+r[i+1].t)/2:e.b+H*.045;h(top,0,W,i%2?t:t*.6);if(i===r.length-1)h(bot);if(narrow)return;const x=e.x+34;if(mid-x>70&&i){v(x,top,bot,i%2?t*.6:t)}})});
  const c=document.getElementById("contact");
- make(c,({h,v,field,W,h_,H})=>{if(narrow){const y=H*.06;h(y);return}const m=W/2,y=h_*.5,x=W*.78,z=h_*.74;field(x,0,W,y,"58_D6632771b");field(m,z,W*.63,h_,"p42_190");field(x,z,W,h_,"p49_226");h(y,m-5,W);v(x,0,h_);h(z,m,W,t*.6);v(W*.63,z,h_,t*.6);v(m,y-t/2,h_,10)})}
+ make(c,({h,v,field,W,h_})=>{const x=narrow?0:W/2+5,y=narrow?h_-W*1.3:0;mosaic(x,y,W-x,h_-y,narrow?5:8,field,h,v);h(y+t/2,x);if(!narrow)v(W/2,h_*.5-4,h_,10)})}
+// A wall of whole paintings without a gap: paintings are put side by side and on top of each other at random (always the same way) until the block has the shape of the place. So nothing is cut off.
+const HUNG=["58_D6632771b","p49_226","47_D6632790b","p42_190","61_D6632765b","p40_181","57_DSCF4104","48_D6632759b","59_DSCF3997","p23_104","62_D6632753b","58_DSCF4113","p46_206","63_D6632776b","47_D6632779b","p17_76","59_D6632854b","61_DSCF1504","p44_199","56_DSCF4063","49_D6632800b","64_DSCF4026","58_D6632787b","p38_172"];
+function mosaic(X,Y,W,H,g,field,hl,vl){let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,all=ROWS.flatMap(r=>r[1]),pool=HUNG.map(n=>all.find(q=>q[0]===n)).filter(Boolean),N=W<600?9:14;
+ // width = a * height + b, lines between the paintings counted in
+ const tree=(L,side)=>{if(L.length===1)return{n:L[0][0],a:L[0][1]/L[0][2],b:0};const k=L.length<4?1+Math.floor(rnd()*(L.length-1)):Math.round(L.length*(.3+.4*rnd())),p=tree(L.slice(0,k),!side),q=tree(L.slice(k),!side);if(side)return{side,p,q,a:p.a+q.a,b:p.b+q.b+g};const i=1/p.a+1/q.a;return{side,p,q,a:1/i,b:(p.b/p.a+q.b/q.a-g)/i}};
+ const cells=(t,x,y,w,h,out,line)=>{if(t.n){out.push([t.n,x,y,w,h]);return}if(t.side){const k=t.p.a*h+t.p.b;cells(t.p,x,y,k,h,out,line);line.push([1,x+k+g/2,y,y+h]);cells(t.q,x+k+g,y,w-k-g,h,out,line)}else{const k=(w-t.p.b)/t.p.a;cells(t.p,x,y,w,k,out,line);line.push([0,y+k+g/2,x,x+w]);cells(t.q,x,y+k+g,w,h-k-g,out,line)}};
+ let best=null;for(let i=0;i<9000;i++){const L=pool.slice();for(let j=L.length-1;j>0;j--){const k=Math.floor(rnd()*(j+1));[L[j],L[k]]=[L[k],L[j]]}const t=tree(L.slice(0,N),rnd()<.5),off=Math.abs(t.a*H+t.b-W)/W;if(off>.006)continue;const o=[],l=[];cells(t,0,0,W,H,o,l);const m=o.map(c=>Math.min(c[3],c[4])),s=Math.min(...m)/Math.max(...m);if(!best||s>best.s)best={s,o,l,off}}
+ if(!best)return;best.l.forEach(([k,p,a,b],i)=>k?vl(X+p,Y+a,Y+b,g):hl(Y+p,X+a,X+b,g));best.o.forEach(([n,x,y,w,h])=>field(X+x,Y+y,X+x+w,Y+y+h,n))}
 // Height lines, like on a map: the yellow line spreads into them. The land rises with the distance from the paintings, so the lines run around each one and never over it.
 function relief(el,W,h,H,narrow){const o=el.getBoundingClientRect(),R=[...el.querySelectorAll(".work")].map(e=>{const r=e.getBoundingClientRect();return[(r.left+r.right)/2-o.left,(r.top+r.bottom)/2-o.top,r.width/2,r.height/2]}),G=narrow?6:9,gap=narrow?15:25,free=narrow?13:30,A=H*.13,Z=h-H*.13,
   hash=(a,b)=>{const q=Math.sin(a*127.1+b*311.7)*43758.5453;return q-Math.floor(q)},vn=(x,y)=>{const a=Math.floor(x),b=Math.floor(y),u=smooth(x-a),v=smooth(y-b);return mix(mix(hash(a,b),hash(a+1,b),u),mix(hash(a,b+1),hash(a+1,b+1),u),v)},
@@ -193,7 +225,7 @@ function life(){const B=BAR(),H=vh(),W=WIDE(),c=th(),d=sharp(2),x=c.getContext("
  const from=.44+LYING()*1.05/H,head=Y<FREE?mix(from,.6,smooth(span(Y,HIT+.3,FREE))):mix(.6,HEAD,smooth(span(Y,FREE,FREE+.6))),keep=smooth(span(Y,FREE,FREE+.5));
  segs.forEach((g,i)=>{if(!g.s.near||g.s.fall&&(hit<.3&&Y<FREE||Y<HIT+.3||Y>FREE+1.2)){g.at=g.s.near?1e9:g.s.top>0?-1:1e9;return}
   const top=g.s.fall&&Y<FREE?-FREE*H:g.box.getBoundingClientRect().top,a=g.P[0],z=g.P[g.P.length-1];let at=H*head-top;if(g.relief&&at<z[1]&&(g.s.el.flood||0)<a[1])at=-1;if(g.from){const k=g.ink?smooth(c01(((g.s.el.ink||0)-.4)/.6)):c01((g.s.m-g.from)/(1-g.from));if(!g.ink||at<z[1])at=k?Math.min(at,mix(a[1],z[1],k)):-1}
-  g.far=Math.max(g.far??-1e9,at);g.at=at+(g.far-at)*keep;if(g.at<=a[1])return;const light=g.s.k==="night"||g.s.k==="glass";g.c=light?"#ffd95a":css;g.top=top;stroke(x,g.P,g.at,top,g.c,base);});
+  g.far=Math.max(g.far??-1e9,at);g.at=at+(g.far-at)*keep;if(g.at<=a[1])return;const light=g.s.k==="night"||g.s.k==="glass";g.c=light?"#ffd95a":css;g.top=top;if(g.fig){if(g.P[0][1]+top<H*1.4&&g.P[1][1]+top>-H*.4)grow(x,g,top,g.c)}else stroke(x,g.P,g.at,top,g.c,base);});
  document.querySelectorAll(".mond>*:not(.on)").forEach(e=>{const r=e.getBoundingClientRect();if(r.top<H*.82&&r.bottom>-H){e.classList.add("on");const el=e.parentNode.parentNode;(el.seen??=new Set).add(e.n)}});
  chrome_(c,d,off,tall);if(shake>.4)wake()}
 
