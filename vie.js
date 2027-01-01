@@ -9,6 +9,7 @@ const METRO=["WC_DSCF4164","WC_DSCF4176","p30_138","WC_DSCF4179","p19_85","WC_DS
  NIGHT=[["61_D6632765b","63_D6632776b"],["62_D6632754b","62_D6632753b"],["64_DSCF4026"],["61_DSCF1503","64_D6632752b"],["64_DSCF4027","64_DSCF4028"]];
 // paintings hung as in a gallery: whole, on one middle line, with air around them, and a free lane in the middle for the line of ink
 const salle=(bg,...rows)=>`<section class="hang" data-bg="${bg}">${rows.map(r=>{return`<div class="row">${r.map(h=>Array.isArray(h)?`<div class="n${h.length}">${h.map(n=>work(n)).join("")}</div>`:`<div>${h}</div>`).join("")}</div>`}).join("")}</section>`;
+const dream_=(...a)=>salle(...a).replace('class="hang"','class="dream hang"');
 const text=(t,...p)=>`<div class="text"><h3>${t}</h3>${p.map(q=>`<p>${q}</p>`).join("")}</div>`;
 const photo=(n,say,k="")=>`<figure class="photo ${k}"><img src="img/${n}.jpg" width="${SIZE[n][0]}" height="${SIZE[n][1]}" alt="${say}" loading="lazy" decoding="async"><figcaption>${say}</figcaption></figure>`;
 // his palette: the dabs of paint are his own paintings of the fifties; it turns, and the dab in front opens as the whole painting beside it
@@ -27,7 +28,7 @@ ${salle("#f3f0e8",[["OI_D6632825b"],["OI_D6632826b","OI_D6632807b"]],[["p32_146"
 <section class="flow" data-bg="#f3f0e8"><div class="two flip"><div>${text("Refusé, puis exposé avec Mondrian","En 1928, le Salon d’Automne refuse ses toiles et celles de Torres-García, Hélion, Daura et Aberdam. Les cinq peintres organisent leur propre exposition.","L’année suivante, ses tableaux sont à Barcelone, puis à Amsterdam, dans une exposition où figurent aussi Mondrian, Miró et Picasso.")}</div>${photo("refuses","Les cinq refusés, 1928. Engel-Rozier est à gauche")}</div></section>
 
 ${open_(3,"reve","right","En 1929, il découvre le surréalisme. Il quitte les masques, puis les objets. Restent des formes qui hésitent entre la bête, la plante et le signe.")}
-${salle("#fbfbfa",
+${dream_("#fbfbfa",
  [["29_D6632751a"],["30_D6632805b","30_D6632824b"]],
  [text("La main va seule","Il fréquente Max Ernst et Tristan Tzara. Autour de lui, on pratique l’écriture automatique : écrire sans réfléchir. Il fait la même chose avec le pastel et le fusain."),["29_DSCF4160"]],
  [["30_D6632873b","30_D6632846b"],["OI_D6632823b"]],
@@ -68,15 +69,34 @@ function curve(P,x0,y0,x1,y1){const n=Math.max(10,Math.ceil((Math.abs(y1-y0)+Mat
 // wet ink: a black body and a thin light along its left side, like the drop
 function stroke(x,P,reach,oy,col,w){const H=vh();let on=0;x.beginPath();let q=null;for(let[a,b]of P){const end=b>reach;if(end){if(!q)break;a=mix(q[0],a,(reach-q[1])/(b-q[1]||1));b=reach}q=[a,b];const y=b+oy;if(y<-H*.4)continue;if(y>H*1.4)break;on++?x.lineTo(a,y):x.moveTo(a,y);if(end)break}if(on<2)return;
  x.lineCap=x.lineJoin="round";x.strokeStyle=col;x.lineWidth=w;x.stroke();if(col==="#0d0c0c"){x.save();x.translate(-w*.2,0);x.strokeStyle="#ffffff38";x.lineWidth=w*.16;x.stroke();x.restore()}}
-// one small WebGL picture shows his drawings as far as the line has come
-const lc=document.createElement("canvas"),lg=lc.getContext("webgl",{premultipliedAlpha:true,preserveDrawingBuffer:true});let lu={};
-{const p=lg.createProgram(),s=(t,q)=>{const o=lg.createShader(t);lg.shaderSource(o,q);lg.compileShader(o);lg.attachShader(p,o)};s(lg.VERTEX_SHADER,"attribute vec2 v;varying vec2 u;void main(){u=vec2(v.x*.5+.5,.5-v.y*.5);gl_Position=vec4(v,0,1);}");s(lg.FRAGMENT_SHADER,"precision highp float;varying vec2 u;uniform sampler2D t;uniform float p;uniform vec3 c;void main(){vec4 q=texture2D(t,u);float a=smoothstep(.25,.75,q.r)*smoothstep(0.,.022,p*1.03-q.g);gl_FragColor=vec4(c*a,a);}");
- lg.linkProgram(p);lg.useProgram(p);lg.bindBuffer(lg.ARRAY_BUFFER,lg.createBuffer());lg.bufferData(lg.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),lg.STATIC_DRAW);const l=lg.getAttribLocation(p,"v");lg.enableVertexAttribArray(l);lg.vertexAttribPointer(l,2,lg.FLOAT,false,0,0);for(const k of["p","c"])lu[k]=lg.getUniformLocation(p,k);lc.width=820;lc.height=980}
-for(const k in LINES){const o=LINES[k],m=new Image;m.onload=()=>{o.tex=lg.createTexture();lg.bindTexture(lg.TEXTURE_2D,o.tex);lg.pixelStorei(lg.UNPACK_COLORSPACE_CONVERSION_WEBGL,lg.NONE);lg.texImage2D(lg.TEXTURE_2D,0,lg.RGB,lg.RGB,lg.UNSIGNED_BYTE,m);for(const q of[lg.TEXTURE_WRAP_S,lg.TEXTURE_WRAP_T])lg.texParameteri(lg.TEXTURE_2D,q,lg.CLAMP_TO_EDGE);for(const q of[lg.TEXTURE_MIN_FILTER,lg.TEXTURE_MAG_FILTER])lg.texParameteri(lg.TEXTURE_2D,q,lg.LINEAR);if(typeof wake==="function")wake()};m.src=o.src}
-function drawn(cv2,o,p,rgb){if(!o.tex||cv2.was===p)return;cv2.was=p;if(cv2.width!==o.w){cv2.width=o.w;cv2.height=o.h}const x=cv2.getContext("2d");x.clearRect(0,0,o.w,o.h);if(p<=0)return;lg.viewport(0,0,820,980);lg.bindTexture(lg.TEXTURE_2D,o.tex);lg.uniform1f(lu.p,p);lg.uniform3fv(lu.c,rgb);lg.clearColor(0,0,0,0);lg.clear(lg.COLOR_BUFFER_BIT);lg.drawArrays(lg.TRIANGLES,0,3);x.drawImage(lc,0,0,o.w,o.h)}
+// every drawing has its own small WebGL picture, which shows it as far as the line has come
+for(const k in LINES){const o=LINES[k],m=new Image;m.onload=()=>{o.pic=m;if(typeof wake==="function")wake()};m.src=o.src}
+function ready_(c,o){if(c.g||!o.pic)return c.g;c.width=o.w;c.height=o.h;const g=c.getContext("webgl",{premultipliedAlpha:true,preserveDrawingBuffer:true,antialias:false}),p=g.createProgram(),s=(t,q)=>{const e=g.createShader(t);g.shaderSource(e,q);g.compileShader(e);g.attachShader(p,e)};s(g.VERTEX_SHADER,"attribute vec2 v;varying vec2 u;void main(){u=vec2(v.x*.5+.5,.5-v.y*.5);gl_Position=vec4(v,0,1);}");s(g.FRAGMENT_SHADER,"precision highp float;varying vec2 u;uniform sampler2D t;uniform float p;void main(){vec4 q=texture2D(t,u);float a=smoothstep(.25,.75,q.r)*smoothstep(0.,.05,p*1.06-q.g)*step(.0001,p);gl_FragColor=vec4(vec3(.051,.047,.047)*a,a);}");
+ g.linkProgram(p);g.useProgram(p);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const l=g.getAttribLocation(p,"v");g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);g.bindTexture(g.TEXTURE_2D,g.createTexture());g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL,g.NONE);g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,o.pic);for(const q of[g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,q,g.CLAMP_TO_EDGE);for(const q of[g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,q,g.LINEAR);c.at_=g.getUniformLocation(p,"p");g.viewport(0,0,o.w,o.h);return c.g=g}
+function drawn(c,o,p){const g=ready_(c,o);if(!g||c.was===p)return;c.was=p;g.uniform1f(c.at_,p);g.drawArrays(g.TRIANGLES,0,3)}
+// all of them are made ready quietly, one by one, long before they are needed
+new MutationObserver((_,w)=>{if(!document.body.classList.contains("open"))return;w.disconnect();let i=0;const next=()=>{const t=scenes.filter(s=>s.k==="trait")[i++];if(!t)return;drawn(t.c,t.o,t.el.ink||0);setTimeout(next,350)};setTimeout(next,500)}).observe(document.body,{attributes:true,attributeFilter:["class"]});
 
 // measure every scene, and lay the line through it
-function layLife(){const B=BAR(),W=innerWidth-B,H=vh(),narrow=innerWidth<760,edge=narrow?W*.05:W*.06;
+// The dream: automatic writing. The line lets go, scribbles across the whole page and circles every painting, which then appears and floats.
+// Places in hundredths of the width: left, top, width
+const DREAM={"29_D6632751a":[6,7,24],"30_D6632805b":[43,3,13],"30_D6632824b":[69,12,16],t0:[40,33,22],"29_DSCF4160":[66,42,23],"30_D6632873b":[8,48,14],"OI_D6632823b":[25,75,33],"30_D6632846b":[71,84,14],t1:[7,108,23],"30_DSCF1519":[39,108,22],"33_DSCF4154":[73,111,15],"30_D6632806b":[10,136,14],"29_D6632817b":[67,146,20],t2:[8,171,30],"32_pak":[46,181,21]},DREAMH=228;
+function dreamLay(){const el=document.querySelector(".dream"),W=innerWidth-BAR(),wide=innerWidth>=760;let t=0;el.style.height=wide?W*DREAMH/100+"px":"";el.classList.toggle("free",wide);el.querySelectorAll(".work,.text,.says").forEach((e,i)=>{const[l,y,w]=DREAM[e.dataset.n||"t"+t++];e.style.cssText=wide?`left:${l}%;top:${W*y/100}px;width:${w}%;--i:${i}`:""})}
+function scribble(s,x,out,W){const el=s.el,u=W/100,A=[[x,0]],marks=[],box=n=>{const e=el.querySelector(`[data-n="${n}"]`),m=e.firstElementChild;return{e,x:e.offsetLeft+m.offsetWidth/2,y:e.offsetTop+m.offsetHeight/2,w:m.offsetWidth/2,h:m.offsetHeight/2}};
+ // once around a painting, a little wider at the end, never quite closed
+ const ring=(n,dir=1,turns=1.12)=>{const b=box(n),k=34,from=A.length;for(let i=0;i<=k;i++){const t=i/k,a=-Math.PI/2+dir*t*turns*6.2832,g=u*(1.5+1.5*t),c=Math.cos(a),q=Math.sin(a),f=v=>Math.sign(v)*Math.pow(Math.abs(v),.76),z=1.03+.05*Math.sin(a*2+b.x)+.03*Math.sin(a*3.3+b.y);A.push([b.x+f(c)*(b.w+g)*z,b.y+f(q)*(b.h+g)*z+(q>0?q*u*1.3:0)])}marks.push({e:b.e,at:from+k*.3})};
+ // loops like the ones a hand makes when it writes nothing
+ const write=(x0,y0,x1,y1,n,r)=>{const k=n*14,d=Math.sign(x1-x0);for(let i=0;i<=k;i++){const t=i/k,a=t*n*6.2832,z=r*u*(.75+.35*Math.sin(i*.31+x0));A.push([(x0+(x1-x0)*t)*u-d*Math.sin(a)*z*1.15,(y0+(y1-y0)*t)*u+Math.cos(a)*z*1.5])}},to=(a,b)=>A.push([a*u,b*u]);
+ ring("30_D6632805b",-1);to(37,14);ring("29_D6632751a",-1,1.3);to(36,29);to(52,27);to(64,22);ring("30_D6632824b",1,1.1);ring("29_DSCF4160",1,1.45);write(59,62,31,59,6,2.3);ring("30_D6632873b",-1,1.5);to(19,71);ring("OI_D6632823b",1,1.2);to(64,86);ring("30_D6632846b",1,1.5);to(69,104);ring("30_DSCF1519",-1,1.15);to(50,105);to(64,105);ring("33_DSCF4154",1,1.45);write(63,147,32,149,7,2.2);ring("30_D6632806b",-1,1.45);to(22,162);to(46,165);to(60,152);ring("29_D6632817b",1,1.45);to(60,176);ring("32_pak",-1,1.2);to(36,202);to(38,214);A.push([out,s.h-30],[out,s.h]);
+ // one smooth hand through all of it
+ const P=[],idx=[];for(let i=0;i<A.length-1;i++){idx[i]=P.length;const a=A[Math.max(0,i-1)],b=A[i],c=A[i+1],d=A[Math.min(A.length-1,i+2)],L=Math.hypot(c[0]-b[0],c[1]-b[1]),ta=Math.min(1,L/(Math.hypot(b[0]-a[0],b[1]-a[1])||L)),td=Math.min(1,L/(Math.hypot(d[0]-c[0],d[1]-c[1])||L)),n=Math.max(1,Math.round(L/5));for(let j=0;j<n;j++){const t=j/n,t2=t*t,t3=t2*t,h1=2*t3-3*t2+1,h2=t3-2*t2+t,h3=3*t2-2*t3,h4=t3-t2,o=[0,1].map(q=>h1*b[q]+h2*(c[q]-a[q])*.5*(.5+.5*ta)+h3*c[q]+h4*(d[q]-b[q])*.5*(.5+.5*td));P.push(o)}}
+ P.push(A[A.length-1]);let m=-1e9;const key=P.map(p=>m=Math.max(m,p[1]));return{P,key,marks:marks.map(q=>({e:q.e,at:idx[Math.round(q.at)]}))}}
+function dreaming(s,H,x,css,w){const d=s.scrawl,e=s.el;if(!d)return;const n=d.P.length,want=H*HEAD-s.top;let to=Math.round((e.pen||0)*(n-1));const was=to;let goal=was;while(goal<n-1&&d.key[goal+1]<=want)goal++;
+ const now=performance.now(),dt=Math.min(40,now-(e.penAt||now));e.penAt=now;if(goal>was){d.f=Math.max(d.f||0,was);d.f=calm.matches||s.bot<H*.5?goal:Math.min(goal,d.f+dt*(.16+(goal-d.f)*.0042));to=Math.floor(d.f);e.pen=d.f/(n-1);wake()}
+ for(const q of d.marks)if(!q.on&&(to>=q.at||q.e.getBoundingClientRect().bottom<H*.55)){q.on=1;q.e.classList.add("on")}
+ x.beginPath();let on=0;for(let i=0;i<=to;i++){const y=d.P[i][1]+s.top;if(y<-H*.5||y>H*1.5){on=0;continue}on++?x.lineTo(d.P[i][0],y):x.moveTo(d.P[i][0],y)}x.lineCap=x.lineJoin="round";x.strokeStyle=css;x.lineWidth=w;x.stroke();x.save();x.translate(-w*.2,0);x.strokeStyle="#ffffff38";x.lineWidth=w*.16;x.stroke();x.restore()}
+
+function layLife(){dreamLay();const B=BAR(),W=innerWidth-B,H=vh(),narrow=innerWidth<760,edge=narrow?W*.05:W*.06;
 
  scenes=[...document.querySelectorAll("#story>section:not(#fall)")].map(el=>({el,k:el.classList[0],stage:el.querySelector(".stage"),h:el.offsetHeight}));segs=[];
  bgs=scenes.flatMap(s=>{const r=[...s.el.querySelectorAll(".row[data-bg]")];return(r.length?r:[s.el]).map(el=>({el,s,c:(el.dataset.bg||"").match(/\w\w/g)?.map(v=>parseInt(v,16))}))});let last=[251,251,250];for(const b of bgs)b.c?last=b.c:b.c=last;const own={trait:n=>[null,[251,251,250],[243,240,232],[251,251,250],[238,213,89],[243,240,232],[251,251,250]][n],lids:()=>[251,251,250]};for(const b of bgs)if(own[b.s.k])b.c=own[b.s.k](b.s.el.id.slice(-1));
@@ -90,7 +110,8 @@ function layLife(){const B=BAR(),W=innerWidth-B,H=vh(),narrow=innerWidth<760,edg
   else if(s.el.id==="contact"){curve(P,x,0,narrow?edge:W/2,s.h*.5);add()}
   else if(s.k==="flow"){const t=s.el.querySelector(".two,.entry"),i=s.el.querySelector(".name i");const nx=narrow?edge:i?i.getBoundingClientRect().left-s.el.getBoundingClientRect().left+i.offsetWidth/2:(t&&between(s,...t.children))??W*.09,c=narrow?Math.min(90,s.h*.2):Math.min(260,s.h*.28);o=s.el.getBoundingClientRect(),K=[...s.el.children].map(e=>e.getBoundingClientRect()).filter(r=>r.height),y0=Math.max(24,Math.min(c,Math.min(...K.map(r=>r.top))-o.top-14)),y1=Math.min(s.h-24,Math.max(s.h-c,Math.max(...K.map(r=>r.bottom))-o.top+14));curve(P,x,0,nx,y0);curve(P,nx,y0,nx,y1);curve(P,nx,y1,out,s.h);      // it only changes sides where nothing is written
   add();x=out}
-  else if(s.k==="hang"){const m=narrow?edge:W/2,c=narrow?60:Math.min(s.h*.1,H*.16);curve(P,x,0,m,c);curve(P,m,c,m,s.h-60);curve(P,m,s.h-60,out,s.h);add();x=out}
+  else if(s.k==="dream"&&!narrow){s.scrawl=scribble(s,x,out,W);x=out}
+  else if(s.k==="hang"||s.k==="dream"){const m=narrow?edge:W/2,c=narrow?60:Math.min(s.h*.1,H*.16);curve(P,x,0,m,c);curve(P,m,c,m,s.h-60);curve(P,m,s.h-60,out,s.h);add();x=out}
   else if(s.k==="metro"){const m=narrow?edge:W*.87;curve(P,x,0,m,H*.1);curve(P,m,H*.1,m,H*.8);curve(P,m,H*.8,out,H);add();x=out}
   else if(s.k==="palette"){const b=s.el.querySelector(".board").getBoundingClientRect(),o=s.stage.getBoundingClientRect(),m=b.left-o.left+b.width/2,t=b.top-o.top;curve(P,x,0,m,t+b.height*.12);curve(P,m,t+b.height*.12,m,t+b.height*.9);curve(P,m,t+b.height*.9,out,H);add();x=out}      // the line runs into the palette and comes out below
   else if(s.k==="seismo"){const m=narrow?edge:W*.87,y=H*.62;curve(P,x,0,m,y);add({into:1});s.rail=[m,y];x=narrow?edge:W/2;segs.push({s,box,P:curve([],m,y,x,H),from:.8})}
@@ -142,17 +163,18 @@ function life(){const B=BAR(),H=vh(),W=innerWidth-B,c=th(),d=Math.min(devicePixe
  // the line runs out of the splash. Until the paper moves (FREE) it only reaches the edge of this first part, so its pieces always meet
  const from=.44+LYING()*1.05/H,head=Y<FREE?mix(from,.6,smooth(span(Y,HIT+.3,FREE))):mix(.6,HEAD,smooth(span(Y,FREE,FREE+.6))),keep=smooth(span(Y,FREE,FREE+.5));
  segs.forEach((g,i)=>{if(!g.s.near||g.s.fall&&(hit<.3&&Y<FREE||Y<HIT+.3||Y>FREE+1.2)){g.at=g.s.near?1e9:g.s.top>0?-1:1e9;return}
-  const top=g.s.fall&&Y<FREE?-FREE*H:g.box.getBoundingClientRect().top,a=g.P[0],z=g.P[g.P.length-1];let at=H*head-top;if(g.relief&&at<z[1]&&(g.s.el.flood||0)<a[1])at=-1;if(g.from){const k=g.ink?c01(((g.s.el.ink||0)-.9)/.1):c01((g.s.m-g.from)/(1-g.from));if(!g.ink||at<z[1])at=k?Math.min(at,mix(a[1],z[1],k)):-1}
+  const top=g.s.fall&&Y<FREE?-FREE*H:g.box.getBoundingClientRect().top,a=g.P[0],z=g.P[g.P.length-1];let at=H*head-top;if(g.relief&&at<z[1]&&(g.s.el.flood||0)<a[1])at=-1;if(g.from){const k=g.ink?smooth(c01(((g.s.el.ink||0)-.4)/.6)):c01((g.s.m-g.from)/(1-g.from));if(!g.ink||at<z[1])at=k?Math.min(at,mix(a[1],z[1],k)):-1}
   g.far=Math.max(g.far??-1e9,at);g.at=at+(g.far-at)*keep;if(g.at<=a[1])return;const light=g.s.k==="night"||g.s.k==="glass";g.c=light?"#ffd95a":css;g.top=top;stroke(x,g.P,g.at,top,g.c,base);});
  document.querySelectorAll(".mond>*:not(.on)").forEach(e=>{const r=e.getBoundingClientRect();if(r.top<H*.82&&r.bottom>-H){e.classList.add("on");const el=e.parentNode.parentNode;(el.seen??=new Set).add(e.n)}});
  if(shake>.4)wake()}
 
 const ACT={
- // once the line touches it, the drawing fills by itself from there, in a good second, and stays
- trait(s,H){const e=s.el;if(sweeping!==1&&H*HEAD-s.stage.getBoundingClientRect().top>=s.iy)e.start??=performance.now();if(!e.start)return drawn(s.c,s.o,0,[0,0,0]);const t=c01((performance.now()-e.start)/(calm.matches?1:1600));e.ink=1-Math.pow(1-t,1.7);drawn(s.c,s.o,t>=1?1:Math.max(.002,e.ink),ink.map(v=>v/255));if(t<1)wake()},
+ // once the line touches it, the drawing fills by itself from there and stays; the line runs on meanwhile
+ trait(s,H){const e=s.el;if(!s.o.pic||e.start)return;if(sweeping!==1&&H*HEAD-s.stage.getBoundingClientRect().top>=s.iy){e.start=performance.now();const go=n=>{const t=calm.matches?1:c01((n-e.start)/1500);e.ink=Math.sin(t*Math.PI/2);drawn(s.c,s.o,t>=1?1:Math.max(.002,e.ink));if(e.ink>.4)wake();if(t<1)requestAnimationFrame(go)};requestAnimationFrame(go)}},
  // the faces pass while the page moves on; who wants to see them all pulls them, or uses the arrows
  metro(s,H){const t=s.el.querySelector(".train");if(!t.own)t.scrollLeft=(t.scrollWidth-t.clientWidth)*smooth(c01((H*.55-s.top)/(H*1.35)))},
  seismo(s,H,W,x,css){rail(s,H,W,x,css,(u,k)=>{const a=(4+shake*2.6)*Math.pow(Math.max(0,Math.sin(k*3.14159)),1.4);return(Math.sin(u*.11+oldY*.05)*.5+Math.sin(u*.27+oldY*.11)*.35+Math.sin(u*.53+oldY*.2)*.3)*a*(1+1.4*Math.max(0,Math.sin(u*.017+oldY*.008)))})},
+ dream(s,H,W,x,css){dreaming(s,H,x,css,4.6)},
  flow(s,H){if(s.el.id==="atelier"&&s.top<H&&s.bot>0)drift()},
  // the six rows only move while they are seen
  mots(s,H){const on=s.top<H&&s.bot>0;if(on!==s.el.on){s.el.on=on;s.el.classList.toggle("go_on",on)}},

@@ -15,7 +15,7 @@ body{font:400 clamp(1.06rem,.96rem + .42vw,1.36rem)/1.55 Jost,"Century Gothic",s
 #chapters{color:#0d0c0c;position:fixed;z-index:3;left:0;top:0;bottom:0;width:var(--bar);display:flex;flex-direction:column;justify-content:space-between;background:#f7f5ef;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s}
 body.open #chapters,body.gone #chapters{opacity:1;visibility:visible;transition:opacity .9s ease}body.moving #chapters{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
 #chapters a{display:block;color:inherit;text-decoration:none}#chapters img{display:block;width:auto}
-#chapters .home{position:relative;flex:none;width:var(--bar);height:74px}#chapters .home img{position:absolute;left:50%;top:50%;width:46px;height:auto;transform:translate(-50%,-50%);transition:opacity .5s}#chapters .home img+img,#chapters.pak .home img{opacity:0}#chapters.pak .home img+img{opacity:1}
+#chapters .home{position:relative;flex:none;width:var(--bar);height:74px}#chapters .home img{position:absolute;left:50%;top:50%;width:46px;height:auto;transform:translate(-50%,-50%)}
 .nums{display:flex;flex-direction:column}#chapters .nums a{display:flex;align-items:center;height:clamp(30px,5.6vh,46px);white-space:nowrap}.nums i{flex:none;display:grid;place-items:center;width:var(--bar);opacity:.4;transition:opacity .3s}#chapters .nums img{height:16px}.nums b{font-weight:400;font-size:1rem;opacity:0;transition:opacity .3s}
 .nums a:hover i,.nums a[aria-current] i{opacity:1}.nums a:hover b,.nums a[aria-current] b{font-weight:500}
 .more{flex:none;display:grid;justify-items:center;width:var(--bar);font-size:.8rem}#chapters .more a{padding:.42rem 0;opacity:.7}#chapters .more a:hover{opacity:1}
@@ -23,7 +23,7 @@ body.open #chapters,body.gone #chapters{opacity:1;visibility:visible;transition:
 
 #chapters #again{position:static;flex:none;width:var(--bar);height:58px;padding:0;background:none;font:400 .8rem/1 Jost,sans-serif;color:inherit;opacity:.62;pointer-events:auto;transition:opacity .3s}#chapters #again:hover{opacity:1}
 #chapters :focus-visible{outline:1.5px solid currentColor;outline-offset:-4px}
-#sweep,#smear{display:none;position:fixed;z-index:6;top:0;left:0;height:100vh;pointer-events:auto}#sweep{width:100vw}#smear{z-index:5;width:62vh;-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);-webkit-mask-image:linear-gradient(90deg,#000 40%,#0000);mask-image:linear-gradient(90deg,#000 40%,#0000)}
+#sweep{display:none;position:fixed;z-index:6;inset:0;width:100vw;height:100vh;pointer-events:auto}
 #hint{position:fixed;z-index:2;left:50%;bottom:22px;bottom:calc(100lvh - 100svh + 22px);transform:translateX(-50%);background:#f7f5eff2;padding:.3rem .9rem;font-size:.95rem;opacity:0;transition:opacity .6s;pointer-events:none}
 body.open #hint{opacity:1}body.gone #hint{opacity:0}
 @media(max-width:760px){
