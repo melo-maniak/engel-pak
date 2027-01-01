@@ -15,6 +15,7 @@
 .two>div{display:grid;gap:8vh;max-width:36rem}
 .seuil{padding-top:6vh;display:grid;grid-template-columns:repeat(12,1fr);column-gap:2vw;row-gap:7vh}
 .seuil .big{grid-column:2/span 5;font-weight:500;font-size:clamp(2rem,3.7vw,3.8rem);line-height:1.08;text-wrap:balance}.seuil .small{grid-column:8/span 4;align-self:end;max-width:34ch}
+.mots{padding:10vh var(--edge) 24vh}.mots p{display:flex;justify-content:space-between;white-space:nowrap;font-weight:700;font-size:5.7vw;line-height:1.1;letter-spacing:-.02em}
 /* a chapter opens: the line draws one of his drawings */
 .trait{height:270vh}
 .trait .his{position:absolute;top:13vh;height:76vh;width:auto;aspect-ratio:.8}
@@ -68,6 +69,7 @@ footer{margin-top:14vh;font-size:.95rem;line-height:1.5}footer p{max-width:62ch}
 @media(max-width:760px){
  #story{--edge:26px}.flow{padding:12vh 22px 12vh 44px}
  .two,.two.flip{grid-template-columns:1fr;row-gap:8vh}.two>.work,.two.flip>.work{justify-self:start;width:88%}.two.flip>.work{order:-1}.two>.work.wide{width:100%}
+ .mots{padding:4vh 20px 16vh 32px}.mots p{font-size:5.9vw}
  .seuil{display:block}.seuil .small{margin-top:7vh}
  .trait{height:250vh}.trait .his{top:auto;bottom:4vh;height:min(50vh,118vw)}.trait.right .his{right:auto;left:50%;transform:translateX(-50%)}.trait.left .his{left:50%;transform:translateX(-50%)}
  .trait header,.trait.right header,.trait.left header{top:64px;left:36px;right:22px;width:auto;transform:none}.trait h2{font-size:clamp(2.4rem,11.6vw,3.4rem)}.trait .when{margin:.5em 0 .8em}.trait header p{font-size:1rem;line-height:1.42}
