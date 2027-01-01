@@ -66,7 +66,7 @@ const HEAD=.66;let segs=[],scenes=[],bgs=[];
 const th=()=>document.getElementById("thread"),BAR=()=>0;
 // from one place to the next in one calm curve; it leaves and arrives straight down, so the pieces join without a corner
 function curve(P,x0,y0,x1,y1){const n=Math.max(10,Math.ceil((Math.abs(y1-y0)+Math.abs(x1-x0))/5));for(let i=P.length?1:0;i<=n;i++){const u=i/n;P.push([mix(x0,x1,u*u*(3-2*u)),y0+(y1-y0)*u])}return P}
-// the line is liquid chrome: a real round tube with one surface, in which a bright room is reflected. Every part collects its way, and one WebGL picture draws them all
+// the line is black lacquer, wet and shiny: a real round tube with one surface; light runs along its upper side. Every part collects its way, and one WebGL picture draws them all
 class Way{constructor(){this.L=[]}moveTo(x,y){this.L.push([[x,y]])}lineTo(x,y){const l=this.L[this.L.length-1],q=l[l.length-1];if(Math.abs(q[0]-x)+Math.abs(q[1]-y)>2.4)l.push([x,y])}}
 let ways=[],CR=null;const ink_=(x,p,col,w)=>ways.push([p.L,col==="#0d0c0c"?0:1,w*.5]);
 const GLSL=`precision highp float;
@@ -78,7 +78,7 @@ function chrome_(c,d,off,tall){const e=document.getElementById("chrome");if(!CR)
  vec2 f=vec2(-t.y,t.x)*q.x+t*q.y;f+=(vec2(n(vec2(q.z*.019,S)),n(vec2(q.z*.023+40.,S)))-.5)*.62*(1.-min(rr,1.));f*=min(1.,.995/max(length(f),1e-4));
  vec3 N=vec3(f,sqrt(max(0.,1.-dot(f,f)))),r=2.*N.z*N-vec3(0.,0.,1.);float up=dot(r.xy,vec2(-.62,-.785))+.5*(n(vec2(q.z*.011+7.,S*.8))-.5);
  float c=mix(mix(.012,.20,smoothstep(-1.,-.2,up)),mix(1.,.56,smoothstep(.15,1.,up)),smoothstep(-.34,.16,up));c*=1.-.45*smoothstep(.80,1.,rr);c+=.85*pow(max(0.,dot(N,vec3(-.44,-.56,.70))),36.);
- vec3 o=k.x>0.?c*vec3(.95,.975,1.02):vec3(1.,.80,.30)*c+vec3(.30,.13,.0)*(1.-c);gl_FragColor=vec4(min(o,1.)*a,a);}`);
+ float g_=pow(max(0.,dot(N,vec3(-.44,-.54,.718))),13.)*(.55+.45*smoothstep(.30,.68,n(vec2(q.z*.016+3.,S*1.4))));vec3 o=k.x>0.?vec3(.016,.015,.017)+vec3(.235,.245,.265)*c*c+vec3(.93,.95,1.)*(g_*.42+.95*pow(max(0.,dot(N,vec3(-.44,-.54,.718))),60.)*smoothstep(.34,.60,n(vec2(q.z*.021+11.,S*1.8)))):vec3(1.,.80,.30)*c+vec3(.30,.13,.0)*(1.-c);gl_FragColor=vec4(min(o,1.)*a,a);}`);
   CR.b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,CR.b);["a","b"].forEach((k,i)=>{const l=g.getAttribLocation(CR.p,k);g.enableVertexAttribArray(l);g.vertexAttribPointer(l,4,g.FLOAT,false,32,i*16)})}
  if(!CR.g)return;const{g,u}=CR;if(e.width!==c.width||e.height!==c.height){e.width=c.width;e.height=c.height;e.style.height=c.style.height;g.viewport(0,0,e.width,e.height)}if(e.still!==c.still){e.still=c.still;e.style.position=c.style.position}e.style.top=c.style.top;
  const V=[];for(const[L,gold,w]of ways)for(const l of L){const m=l.length;if(m<2)continue;let s=l[0][0]*.7+(l[0][1]-off)*.1;const hw=(gold?-1:1)*w*d,row=[];
