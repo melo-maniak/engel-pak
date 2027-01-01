@@ -1,5 +1,6 @@
+@font-face{font-family:Abril;src:url(Abril.ttf);font-display:swap}
 /* The life. One face (Jost), one ink, and his colours as paper */
-#story{color:var(--ink);overflow-x:clip}#story>section{position:relative}
+#story{color:var(--ink);overflow-x:clip}#story>section{position:relative}#story>section:not(#fall){margin-left:var(--bar)}#story strong{font-weight:700}
 #story .stage{position:sticky;top:0;height:100vh;overflow:hidden}
 :where(#story p){margin:0}
 .work{display:block;position:relative;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -15,7 +16,7 @@
 .two>div{display:grid;gap:8vh;max-width:36rem}
 .seuil{padding-top:6vh;display:grid;grid-template-columns:repeat(12,1fr);column-gap:2vw;row-gap:7vh}
 .seuil .big{grid-column:2/span 5;font-weight:500;font-size:clamp(2rem,3.7vw,3.8rem);line-height:1.08;text-wrap:balance}.seuil .small{grid-column:8/span 4;align-self:end;max-width:34ch}
-.mots{padding:10vh var(--edge) 24vh}.mots p{display:flex;justify-content:space-between;white-space:nowrap;font-weight:700;font-size:5.7vw;line-height:1.1;letter-spacing:-.02em}
+.mots{padding:10vh var(--edge) 24vh}.mots p{display:flex;justify-content:space-between;white-space:nowrap;font:400 5vw/1.25 Abril,Jost,serif}
 /* a chapter opens: the line draws one of his drawings */
 .trait{height:270vh}
 .trait .his{position:absolute;top:13vh;height:76vh;width:auto;aspect-ratio:.8}
@@ -24,25 +25,21 @@
 .trait.right header{left:var(--edge)}.trait.left header{right:var(--edge)}
 .trait h2,.all h2{font-weight:500;font-size:clamp(2.9rem,6.5vw,7rem);line-height:.95;letter-spacing:-.025em;margin:0;text-wrap:balance}
 .trait .when{margin:.9em 0 1.6em}.trait header p:last-child{max-width:33ch}
-/* I: the metro */
-.metro{height:420vh}.train{position:absolute;left:0;bottom:20vh;display:flex;align-items:flex-end;gap:2.2vw;padding:0 60vw 0 100vw;will-change:transform}
-.train .work{flex:none;margin-bottom:0}.train .work img{height:43vh;width:auto;max-width:none}.train .work span{display:none}
-.metro .says{position:absolute;left:var(--edge);top:9.5vh;max-width:min(66vw,62rem)}.metro .says blockquote{font-size:clamp(1.2rem,1.85vw,1.9rem)}
-/* II: blocks that lock together */
-.wall{height:300vh}.blocks{position:absolute;inset:42px 0 0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}
-.blocks .work{overflow:hidden;will-change:transform}.blocks .work img{height:100%;object-fit:cover}.blocks .work span{display:none}
-/* III: things drift */
-.dream{height:520vh}.dream>*{position:absolute}.dream .work{will-change:transform}
-.d0{left:7%;top:4%;width:23vw}.d1{right:6%;top:6.5%;width:24vw}.d2{left:15%;top:17.5%;width:19vw}.d3{right:18%;top:29.5%;width:17vw}.d4{left:5%;top:30%;width:34vw}.d5{right:7%;top:42%;width:22vw}.d6{left:20%;top:43%;width:18vw}.d7{right:15%;top:55%;width:23vw}.d8{left:6%;top:58%;width:24vw}.d9{right:6%;top:69%;width:20vw}.d10{left:16%;top:75%;width:22vw}.d11{right:13%;top:84%;width:21vw}
-.dream .says{max-width:min(33vw,27rem)}.dream .s0{right:7%;top:22%}.dream .s1{left:8%;top:52.5%}.dream .s2{left:8%;top:90%}
+/* I: the faces pass */
+.metro{height:100vh}.train{position:absolute;left:0;right:0;bottom:17vh;display:flex;gap:2.4vw;padding:0 var(--edge) 6px;overflow-x:auto;scrollbar-width:none;cursor:grab;touch-action:pan-x pan-y}.train::-webkit-scrollbar{display:none}.train:active{cursor:grabbing}.train:focus-visible{outline:2px solid;outline-offset:6px}
+.train .work{flex:none;cursor:inherit}.train .work img{height:44vh;width:auto;max-width:none;user-select:none}.train .work span{display:none}
+.metro .says{position:absolute;left:var(--edge);top:9vh;max-width:min(66vw,60rem)}.metro .says blockquote{font-size:clamp(1.2rem,1.85vw,1.9rem)}
+.go{position:absolute;left:var(--edge);bottom:7vh;display:flex;gap:1.4rem}.go button{font:400 1.7rem/1 Jost,sans-serif;color:inherit;background:none;border:0;padding:.35rem .2rem;cursor:pointer}.go button:hover{transform:translateX(2px)}.go button:first-child:hover{transform:translateX(-2px)}.go button:focus-visible{outline:2px solid;outline-offset:3px}
+/* hung as in a gallery: whole, one middle line, air around, a lane for the ink */
+.hang{padding:22vh var(--edge)}.hang .row{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(110px,13vw,230px);align-items:center}.hang .row+.row{margin-top:26vh}
+.hang .row>div{display:flex;justify-content:center;align-items:center;gap:clamp(34px,4vw,72px)}.hang .row>div:first-child{justify-content:flex-end}.hang .row>div:last-child{justify-content:flex-start}
+.hang .n1 .work{width:min(100%,50vh)}.hang .n1 .work:has(img[width="1250"]){width:100%}.hang .n2 .work{flex:1;max-width:36vh}.hang .says{max-width:27rem}
 /* the painting seen from behind */
 .back{height:300vh}.back .stage{perspective:1600px}
 .card{position:absolute;left:calc(var(--edge) + 2vw);top:15vh;height:72vh;aspect-ratio:.72;transform-style:preserve-3d}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.face img{width:100%;height:100%;object-fit:cover;display:block}
+.card{aspect-ratio:.695}.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.face img{width:100%;height:100%;object-fit:cover;display:block}
 .behind{transform:rotateY(180deg);background:#b9905d;background-image:repeating-linear-gradient(91deg,#0000 0 7px,#7a57301f 7px 8px),linear-gradient(100deg,#c39a66,#ab8250);box-shadow:inset 0 0 0 26px #96703f,inset 0 0 26px 28px #4a321433;padding:15% 14%;display:flex;flex-direction:column;justify-content:center;color:#1c1209;font-size:clamp(1.2rem,1.9vw,1.9rem);line-height:1.3}.behind .who{margin-top:1.2em;font-size:1rem}
 .back .side{position:absolute;right:var(--edge);top:50%;transform:translateY(-50%);width:min(34vw,480px);display:grid;gap:5vh}
-/* IV: rhythm */
-.rhythm{height:330vh}.bars{position:absolute;inset:42px 0 0;display:flex}.bars .work{flex:1;overflow:hidden;will-change:transform}.bars .work img{height:100%;object-fit:cover}.bars .work span{display:none}
 /* V: colour alone */
 .colours .sheet{position:sticky;top:0;height:100vh;display:grid;place-items:center;overflow:hidden}.colours .sheet .work img{height:74vh;width:auto;max-width:78vw;object-fit:contain}.colours .sheet .work span{display:none}
 .colours .says{position:absolute;left:var(--edge);bottom:9vh;width:22vw;color:#fff}.colours .sheet:first-child .says,.colours .sheet:nth-child(4) .says{color:#0d0c0c}.colours .says blockquote{font-size:clamp(1.1rem,1.5vw,1.5rem);font-weight:400}
@@ -69,17 +66,14 @@ footer{margin-top:14vh;font-size:.95rem;line-height:1.5}footer p{max-width:62ch}
 @media(max-width:760px){
  #story{--edge:26px}.flow{padding:12vh 22px 12vh 44px}
  .two,.two.flip{grid-template-columns:1fr;row-gap:8vh}.two>.work,.two.flip>.work{justify-self:start;width:88%}.two.flip>.work{order:-1}.two>.work.wide{width:100%}
- .mots{padding:4vh 20px 16vh 32px}.mots p{font-size:5.9vw}
+ .mots{padding:4vh 20px 16vh 32px}
  .seuil{display:block}.seuil .small{margin-top:7vh}
  .trait{height:250vh}.trait .his{top:auto;bottom:4vh;height:min(50vh,118vw)}.trait.right .his{right:auto;left:50%;transform:translateX(-50%)}.trait.left .his{left:50%;transform:translateX(-50%)}
  .trait header,.trait.right header,.trait.left header{top:64px;left:36px;right:22px;width:auto;transform:none}.trait h2{font-size:clamp(2.4rem,11.6vw,3.4rem)}.trait .when{margin:.5em 0 .8em}.trait header p{font-size:1rem;line-height:1.42}
- .metro{height:460vh}.train{gap:14px;bottom:20vh}.train .work img{height:40vh}.metro .says,.seismo .says{left:36px}.metro .says{top:72px;right:22px;max-width:none}.metro .says blockquote{font-size:1.18rem}
- .blocks{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}
- .dream{height:640vh}.dream .work{width:58vw}.d0,.d2,.d4,.d6,.d8,.d10{left:12%}.d1,.d3,.d5,.d7,.d9,.d11{right:5%;left:auto}.dream .d4{width:76vw}
- .d0{top:2%}.d1{top:9%}.d2{top:16.5%}.d3{top:29%}.d4{top:37%}.d5{top:43%}.d6{top:50.5%}.d7{top:58%}.d8{top:71%}.d9{top:78%}.d10{top:85%}.d11{top:-100%;display:none}
- .dream .says{max-width:none;left:15%;right:6%}.dream .s0{top:24.2%}.dream .s1{top:66%}.dream .s2{top:93%}
+ .train{gap:14px;bottom:18vh;padding-left:36px}.train .work img{height:42vh}.metro .says{left:36px;top:5vh;right:22px;max-width:none}.metro .says blockquote{font-size:1.14rem}.go{left:36px;bottom:8vh}.seismo .says{left:36px}
+ .hang{padding:12vh 20px 12vh 40px}.hang .row{display:block}.hang .row+.row,.hang .row>div+div{margin-top:11vh}.hang .row>div{justify-content:flex-start!important;gap:16px;align-items:center}.hang .n1 .work{width:86%}.hang .row>div:last-child.n1{justify-content:flex-end!important}
  .card{left:50%;margin-left:-29vw;top:66px;height:auto;width:58vw}.back .side{top:auto;bottom:5vh;left:44px;right:22px;width:auto;transform:none;gap:2vh}.back .side p{font-size:1rem;line-height:1.4}.back .side .work{width:44vw}.behind{padding:13% 12%;font-size:1rem;box-shadow:inset 0 0 0 14px #96703f}
- .rhythm{height:300vh}.bars .work:nth-child(n+7){display:none}
+
  .colours .sheet .work img{height:auto;width:80vw;max-height:62vh}.colours .sheet{place-items:start center;padding-top:76px}.colours .says{right:22px;width:auto;bottom:6vh}
  .seismo .says{top:90px;right:22px;max-width:none}.point .says{right:22px;max-width:none;bottom:7vh}
  .spin{left:50%;top:38%;width:58vw;margin:-39vw 0 0 -29vw}.turn .stage>p{top:auto;bottom:6vh;left:44px;right:22px;width:auto;transform:none;font-size:1rem}

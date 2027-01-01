@@ -1,14 +1,14 @@
 // The way down: past the letters, the painting turns white, the dash becomes a drop of ink and falls between his paintings from 1885 to 1965;
-// we rise above it, it lands and spreads, and a thread of ink runs down the page: what it touches opens like ink in water.
+// we rise above it, it lands and lies there, and a droplet runs out of it and draws the line (vie.js).
 // Everything follows the scroll (y = how many screens down), so scrolling back plays it backwards. Uses gl, cv, draw, trip, ... from index.html.
 // the big dates in the middle; WALL (wall.js) = his paintings: file, width, height, place on this line of dates
 const DATES=[["1885","Marie Guillaume Ernest Engel naît à Spa, en Belgique."],["1914","Il est mobilisé."],["1923","Il épouse Claire Rozier. Il signera Engel-Rozier."],["1926","Première exposition à Paris, galerie Vignol."],["1928","Le Salon d’Automne le refuse."],["1931","Il rejoint Abstraction-Création."],["1942","Duchamp et Arp sont chez lui, près de Sanary."],["1943","Il rencontre Bic. Engel-Rozier devient Engel-Pak."],["1946","Seize lithographies pour Paul Éluard."],["1954","Il s’installe à Valabre."],["1957","Palais des Beaux-Arts de Bruxelles."],["1963","« Hommage à un précurseur », galerie Ravenstein."],["1965","Il dessine des vitraux. Il meurt à Valabre."]];
 // in screens: the wall, the camera above the drop, the hit, the moment the paper starts to scroll
-const WALL0=2.7,STEP=.82,WALL1=WALL0+STEP*DATES.length,ABOVE=WALL1+.2,HIT=ABOVE+2.4,FREE=HIT+1;
+const WALL0=2.7,STEP=.82,WALL1=WALL0+STEP*DATES.length,ABOVE=WALL1+.2,HIT=ABOVE+2.4,FREE=HIT+1,LYING=()=>vh()*(innerWidth>vh()?.085:.055)*.85;   // LYING = half width of the drop once it lies on the paper
 let later;const story=document.getElementById("story"),nav=document.getElementById("chapters");
 story.innerHTML=`<section id="fall" style="height:${(FREE+.6)*100}vh"><div id="wall" style="top:${(WALL0-.6)*100}vh;height:${(WALL1-WALL0+2.2)*100}vh"><div id="stage"></div></div></section>`+VIE;
 document.body.insertAdjacentHTML("beforeend",'<div id="dates" aria-hidden="true"></div><div id="hint" aria-hidden="true">Défilez</div>');story.insertAdjacentHTML("beforebegin",'<canvas id="thread" aria-hidden="true"></canvas>');
-nav.innerHTML='<a class="home" href="#" aria-label="Engel-Pak, retour à l’ouverture"><img src="ui/nom.png" alt=""></a><span class="nums">'+CH.map((c,n)=>`<a href="#chapitre-${n+1}" aria-label="Chapitre ${n+1} : ${c.t}"><img src="ui/${["I","II","III","IV","V","VI"][n]}.png" alt=""></a>`).join("")+'</span><span class="now" aria-live="polite"></span>';nav.append(btn);btn.textContent="Revoir l’ouverture";
+nav.innerHTML='<a class="home" href="#" aria-label="Engel-Pak, retour à l’ouverture"><img src="ui/nom.png" alt=""></a><span class="nums">'+CH.map((c,n)=>`<a href="#chapitre-${n+1}" aria-label="Chapitre ${n+1} : ${c.t}"><i><img src="ui/${["I","II","III","IV","V","VI"][n]}.png" alt=""></i><b>${c.t}</b></a>`).join("")+'</span><span class="now" aria-live="polite"></span>';nav.append(btn);btn.textContent="Revoir";btn.setAttribute("aria-label","Revoir l’ouverture");
 nav.onclick=e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();if(a.className==="home")return scrollTo(0,0);scrollTo(0,scrollY+document.querySelector(a.hash).getBoundingClientRect().top+vh()*.55)};
 // ---- the wall: four columns, two go up and two go down, only when we scroll. The older paintings come first
 const stage=document.getElementById("stage"),board=document.getElementById("dates"),COLS=[[0,1],[1,-1],[2,-1],[3,1]].map(([c,dir])=>({c,dir,L:[]}));
@@ -23,15 +23,13 @@ function wall(y){const H=vh(),on=y>WALL0-.6&&y<WALL1+1.2;stage.style.visibility=
 
 
 // the drop, its shadow and the wet ink on the paper
-const FD=`precision highp float;uniform vec2 R,C,S;uniform float unit,rad,m,tail,spin,T,shade,lift,land,here;uniform sampler2D dash,paint;
+const FD=`precision highp float;uniform vec2 R,C,S;uniform float unit,rad,m,tail,spin,T,shade,lift,here;uniform sampler2D dash,paint;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
 float w2(float y){return y<=-1.||y>=1.?0.:(1.-y*y)*pow((1.+y)*.5,tail*1.5);}                                   // half width of the drop, squared: one smooth curve from the tip to the bottom
 void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);vec4 o=vec4(0.);
  if(shade>0.){float q=length(px-S)/R.y,b=.02+.16*shade;o.a=.34*exp(-q*q/(b*b))*(1.-shade*.72)*lift;}
- if(land>0.){vec2 g=(px-S)/R.y,a=g/max(length(g),1e-4);float r=.016+.030*pow(land,.4)+(n(a*2.1+5.)-.5)*.014*land+(n(a*5.3+9.)-.5)*.006*land,f=(r-length(g))*R.y,k=smoothstep(-.8,.8,f);                // it lands: one clean drop of ink, wet at the rim
-  vec3 c=vec3(.05,.047,.047)+.35*exp(-pow((f-6.)/2.5,2.))*max(0.,dot(a,vec2(-.6,-.8)))*(1.-land*.7);o=vec4(mix(o.rgb,c*k,k),max(o.a,k));}
  if(here>0.){float K=1.+tail*.42;vec2 q=(px-C)/rad;q.x+=sin(q.y*1.8+T*1.5)*.035*tail;q*=1.+.018*sin(T*2.1+q.y*2.)*m;q.y/=K;float wide=1.+tail*.16;q.x*=1./wide;
   float w=w2(q.y),e=.004,dw=(w2(q.y+e)-w2(q.y-e))/(2.*e),f=q.x*q.x-w;float dd=abs(q.y)>=1.?-rad*(length(vec2(q.x,abs(q.y)-1.))+.004):-f/(length(vec2(2.*q.x,dw/K))+.03)*rad;
   vec2 t=((px-C)/unit+28.)/56.;float a=t.x>0.&&t.y>0.&&t.x<1.&&t.y<1.?(texture2D(dash,t).r*255.-127.5)/8.*unit:-16.*unit;
@@ -47,14 +45,6 @@ void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);vec4 o=vec4(0.);
    c=mix(c,g,smoothstep(.25,1.,m));}
   o=vec4(mix(o.rgb,c*on,on),max(o.a,on));}
  gl_FragColor=o;}`;
-// the droplets: thrown out of the hit towards us, down on the paper, then they run together into the letters
-const FP=`precision highp float;varying float air,size,see;void main(){vec2 p=gl_PointCoord*2.-1.;float d=length(p),on=smoothstep(1.,1.-2.4/size,d)*see;if(on<=0.)discard;vec2 l=p-vec2(-.34,-.38);vec3 c=vec3(.035,.033,.037)+air*(.85*exp(-dot(l,l)*26.)+.22*smoothstep(.55,.95,d)*max(0.,p.y));gl_FragColor=vec4(c*on,on);}`,
- VP=`attribute vec4 a;attribute vec4 b;uniform vec2 R,S;uniform float fly,write,k;varying float air,size,see;
-void main(){float t=clamp((fly-a.w*.22)/(.5+.28*fract(a.w*7.3)),0.,1.),z=0.,out_=1.-pow(1.-t,2.2);vec2 dir=vec2(cos(a.x),sin(a.x));vec2 p=S+dir*a.y*out_*(1.+z*.32)*R.y;
- float g=clamp((write-b.w*.38)/.6,0.,1.);g=g*g*(3.-2.*g);vec2 q=mix(p,b.xy,g);q+=vec2(-(b.y-p.y),b.x-p.x)*.22*sin(g*3.14159)*(fract(a.w*5.1)-.5);
- air=z;size=max(2.*mix(a.z*R.y*(1.+z*2.3),b.z,g),0.);see=t>0.?1.:0.;if(b.z<=0.&&write>0.)size*=1.-g;gl_Position=vec4(q.x/R.x*2.-1.,1.-q.y/R.y*2.,0,1);gl_PointSize=size+1.5;if(t<=0.||size<.3)gl_Position=vec4(2,2,0,1);}`;
-const pp=gl.createProgram();gl.attachShader(pp,sh(gl.VERTEX_SHADER,VP));gl.attachShader(pp,sh(gl.FRAGMENT_SHADER,FP));gl.linkProgram(pp);const PU=k=>gl.getUniformLocation(pp,k),drops=gl.createBuffer(),PA=gl.getAttribLocation(pp,"a"),PB=gl.getAttribLocation(pp,"b");let many=0;
-{let z=7;const rnd=()=>(z=(z*16807)%2147483647)/2147483647,D=[];for(let i=0;i<64;i++){const far=.10+.26*Math.pow(rnd(),1.6);D.push(rnd()*6.28318,far,(i%9==0?.0075:.0012+.0036*rnd())*(1.2-far*1.6),rnd(),0,0,0,0)}many=64;gl.bindBuffer(gl.ARRAY_BUFFER,drops);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(D),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,quad)}   // a few flat droplets around it
 const pd=gl.createProgram();gl.attachShader(pd,sh(gl.VERTEX_SHADER,"attribute vec2 v;void main(){gl_Position=vec4(v,0,1);}"));gl.attachShader(pd,sh(gl.FRAGMENT_SHADER,FD));gl.bindAttribLocation(pd,at,"v");gl.linkProgram(pd);if(!gl.getProgramParameter(pd,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pd));
 const UD={},ud=k=>UD[k]??=gl.getUniformLocation(pd,k);let dashTex=null,awake=0,skipped=false;
 const span=(y,a,b)=>c01((y-a)/(b-a)),smooth=x=>x*x*(3-2*x);
@@ -65,23 +55,21 @@ function scene(y,time){const w=cv.width,h=cv.height,a=w/h,W=a>1?.6:.82,px=W*w/74
  if(!dashTex)return;
  // the drop: where the dash was, then in the middle; at the end we look down on it: it comes close, then falls away from us
  const go=smooth(span(y,.9,2.3)),up=smooth(span(y,ABOVE,ABOVE+1.1)),down=span(y,ABOVE+.9,HIT),base=h*(a>1?.085:.055),sx=w/2,sy=h*.44;
- let r=mix(9*px,base,smooth(span(y,.9,2.5)));r*=(1+1.35*up)*mix(1,.13,Math.pow(down,1.5));
- const x=mix(w/2+(a>1?10:-7)*px,sx,go),cy=mix(h/2+6*px,mix(h*.46,sy,up),go),tail=.95*smooth(span(y,2.4,3.4))*(1-up)*(.86+.14*Math.sin(y*4)),here=y<HIT?1:0,land=span(y,HIT,FREE+.1),lift=Math.max(0,y-FREE)*h;
+ const lift=Math.max(0,y-FREE)*h;let r=mix(9*px,base,smooth(span(y,.9,2.5)));r*=(1+1.35*up)*mix(1,.13,Math.pow(down,1.5));
+ const x=mix(w/2+(a>1?10:-7)*px,sx,go),cy=mix(h/2+6*px,mix(h*.46,sy,up),go)-lift,tail=.95*smooth(span(y,2.4,3.4))*(1-up)*(.86+.14*Math.sin(y*4)),here=1,land=span(y,HIT,FREE),lie=land>0?1-Math.exp(-5.5*land)*Math.cos(land*9):0;
+ if(land>0)r=mix(r,base*.85,lie);                                                       // it lands: the same wet ink, it only grows wide and comes to rest
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
- {gl.useProgram(pd);gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,dashTex);gl.uniform1i(ud("dash"),8);gl.uniform1i(ud("paint"),0);gl.uniform2f(ud("R"),w,h);gl.uniform2f(ud("C"),x,cy);gl.uniform2f(ud("S"),sx+(1-down)*h*.10*up,sy+(1-down)*h*.13*up-lift);
-  for(const[k,v]of Object.entries({unit:px,rad:r,m:smooth(span(y,.45,1.7)),tail,spin:y*1.1,T:time/1000,shade:here&&up>0?Math.max(.001,1-down*up)*(up>.02?1:0):0,land,here,lift:here*c01(up*1.6)}))gl.uniform1f(ud(k),v);gl.drawArrays(gl.TRIANGLES,0,3)}
- if(y>HIT){gl.useProgram(pp);gl.uniform2f(PU("R"),w,h);gl.uniform2f(PU("S"),sx,sy-lift);gl.uniform1f(PU("fly"),span(y,HIT,HIT+.55));gl.uniform1f(PU("write"),0);
-  gl.disableVertexAttribArray(at);gl.bindBuffer(gl.ARRAY_BUFFER,drops);gl.enableVertexAttribArray(PA);gl.enableVertexAttribArray(PB);gl.vertexAttribPointer(PA,4,gl.FLOAT,false,32,0);gl.vertexAttribPointer(PB,4,gl.FLOAT,false,32,16);gl.drawArrays(gl.POINTS,0,many);
-  gl.disableVertexAttribArray(PA);gl.disableVertexAttribArray(PB);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0)}
+ {gl.useProgram(pd);gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,dashTex);gl.uniform1i(ud("dash"),8);gl.uniform1i(ud("paint"),0);gl.uniform2f(ud("R"),w,h);gl.uniform2f(ud("C"),x,cy);gl.uniform2f(ud("S"),sx+(1-down)*h*.10*up+lie*h*.010,sy+(1-down)*h*.13*up-lift+lie*h*.016);
+  for(const[k,v]of Object.entries({unit:px,rad:r,m:smooth(span(y,.45,1.7)),tail,spin:y*1.1,T:time/1000,shade:land>0?Math.max(.001,.34*lie):up>.02?Math.max(.001,1-down*up):0,here,lift:here*c01(up*1.6)}))gl.uniform1f(ud(k),v);gl.drawArrays(gl.TRIANGLES,0,3)}
  gl.disable(gl.BLEND);gl.useProgram(pr)}
 function page(){const H=vh(),y=scrollY/H;wall(y);life();
  let now=0;for(let n=1;n<=CH.length;n++)if(document.getElementById("chapitre-"+n).getBoundingClientRect().top<H*.6)now=n;
  nav.querySelectorAll(".nums a").forEach((e,i)=>i+1===now?e.setAttribute("aria-current","true"):e.removeAttribute("aria-current"));const t=now?CH[now-1].t:"",e=nav.querySelector(".now");if(e.textContent!==t)e.textContent=t;document.body.classList.toggle("gone",y>.04)}
 let was=0;function tick(time){awake=0;const y=scrollY/vh();page();
  if(y>.002){if(!skipped){t0=performance.now()-END*1000;cancelAnimationFrame(raf);btn.classList.add("on");document.body.classList.add("open");draw(END);skipped=true}
-  if(y<FREE+1){cv.style.visibility="";scene(y,time);if(y<HIT&&!document.hidden)wake()}else cv.style.visibility="hidden"}
+  if(y<FREE+1){cv.style.visibility="";scene(y,time);if(!document.hidden)wake()}else cv.style.visibility="hidden"}
  else if(was>.002){Object.assign(trip,{near:1,zoom:1,tilt:0});cv.style.visibility="";if(btn.classList.contains("on"))draw(END);skipped=false}
  was=y}
 function wake(){if(!awake)awake=requestAnimationFrame(tick)}
-addEventListener("scroll",wake,{passive:true});function fit(){hang();layLife();wake()}let wide=innerWidth,tall=innerHeight;addEventListener("resize",()=>{if(innerWidth===wide&&matchMedia("(pointer:coarse)").matches&&Math.abs(innerHeight-tall)<160)return;wide=innerWidth;tall=innerHeight;clearTimeout(later);later=setTimeout(fit,120)});addEventListener("load",()=>setTimeout(fit,60));document.fonts.load("500 90px Jost").then(()=>document.fonts.load("400 20px Jost")).then(fit);document.addEventListener("visibilitychange",wake);history.scrollRestoration="manual";
+addEventListener("scroll",wake,{passive:true});function fit(){hang();layLife();wake()}let wide=innerWidth,tall=innerHeight;addEventListener("resize",()=>{if(innerWidth===wide&&matchMedia("(pointer:coarse)").matches&&Math.abs(innerHeight-tall)<160)return;wide=innerWidth;tall=innerHeight;clearTimeout(later);later=setTimeout(fit,120)});addEventListener("load",()=>setTimeout(fit,60));document.fonts.load("500 90px Jost").then(()=>document.fonts.load("400 20px Jost")).then(()=>document.fonts.load("90px Abril")).then(fit);document.addEventListener("visibilitychange",wake);history.scrollRestoration="manual";
 btn.addEventListener("click",()=>{Object.assign(trip,{near:1,zoom:1,tilt:0});cv.style.visibility=""},true);   // before the opening starts again
