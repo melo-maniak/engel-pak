@@ -21,7 +21,7 @@ WALL.forEach((w,i)=>COLS[[0,2,1,3][i%4]].L.push(w));board.innerHTML=DATES.map(d=
 stage.innerHTML=COLS.map(C=>`<div class="col c${C.c}">${C.L.map(w=>`<img src="wall/${w[0]}" width="${w[1]}" height="${w[2]}" alt="" loading="lazy" decoding="sync" style="visibility:hidden">`).join("")}</div>`).join("");
 COLS.forEach(C=>{C.el=stage.querySelector(".c"+C.c);C.I=[...C.el.children]});const dates=[...board.children];
 function hang(){const W=innerWidth,H=vh();for(const C of COLS){const w=C.el.offsetWidth;let at=0;C.at=C.L.map((p,i)=>{const h=w*p[2]/p[1],c=at+h/2;at+=h+W*.014;C.I[i].h=h;return c})}}
-function wall(y){const H=vh(),on=y>WALL0-.6&&y<WALL1+1.2;stage.style.visibility=board.style.visibility=on?"":"hidden";if(!on)return;const u=(y-WALL0-.3)/STEP;
+function wall(y){const H=vh(),on=y>WALL0-.6&&y<WALL1+1.2;stage.style.visibility=board.style.visibility=on?"visible":"hidden";if(!on)return;const u=(y-WALL0-.3)/STEP;
  for(const C of COLS){const A=C.L,n=A.length;let j=0;while(j<n-2&&A[j+1][3]<u)j++;const k=(u-A[j][3])/(A[j+1][3]-A[j][3]||1);let f=C.at[j]+(C.at[j+1]-C.at[j])*k;const last=C.at[n-1];
   if(u<A[0][3])f=C.at[0]+(u-A[0][3])*H*.9;if(u>A[n-1][3])f=last+(u-A[n-1][3])*H*.9;C.I.forEach((m,i)=>{const p=H/2+C.dir*(C.at[i]-f)-m.h/2,near=p<H*1.35&&p+m.h>-H*.35;if(near)m.style.transform=`translate3d(0,${p.toFixed(1)}px,0)`;if(near!==m.near){m.near=near;m.style.visibility=near?"":"hidden"}})}
  dates.forEach((d,i)=>{const p=(i-u)*H*STEP+H*.5;d.style.transform=`translate3d(0,${p.toFixed(1)}px,0)`;d.style.visibility=p>-H*.6&&p<H*1.5?"":"hidden"})}

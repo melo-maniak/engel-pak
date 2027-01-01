@@ -8,6 +8,7 @@ body{font:400 clamp(1.06rem,.96rem + .42vw,1.36rem)/1.55 Jost,"Century Gothic",s
 .col{position:absolute;top:0;width:13vw}.col img{position:absolute;top:0;left:0;width:100%;height:auto;will-change:transform}
 .c0{left:calc(var(--bar) + .8vw)}.c1{left:calc(var(--bar) + 15.2vw)}.c2{right:15.2vw}.c3{right:.8vw}
 /* the dates stand in front of the drop: white, turned over by what is behind them, so black on paper and white on ink */
+#stage,#dates{visibility:hidden}   /* until wall() has put everything in its place */
 #dates{position:fixed;inset:0;overflow:hidden;pointer-events:none;color:#fff;mix-blend-mode:difference}
 .date{position:absolute;top:0;left:32.6vw;right:32.6vw;text-align:center;will-change:transform}
 .date b{display:block;font-weight:500;font-size:14.5vw;line-height:.8;letter-spacing:-.035em}.date p{margin:1.1em auto 0;max-width:19ch;font-size:1.12em;line-height:1.35;text-wrap:balance}

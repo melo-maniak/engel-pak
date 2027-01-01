@@ -176,22 +176,32 @@ function well(c,narrow){const X=narrow?0:WIDE()/2+5,w=WIDE()-X,h=narrow?w*1.3:c.
  const put=(x,y,a,b)=>{const t=w_hang(S,x,y,a,b);if(t)S.T.push(t)};put(1,R>3?1:0,2,2);if(two.length)put(C-2,R-1,2,1);for(let y=0;y<R;y++)for(let x=0;x<C;x++)if(!at_(S,x,y)&&!(y===0&&x>=C-2))put(x,y,1,1)}
 const at_=(S,x,y)=>S.T.find(t=>x>=t.x&&x<t.x+t.w&&y>=t.y&&y<t.y+t.h);
 const w_place=(S,t)=>t.e.style.transform=`translate(${t.x*S.cw}px,${t.y*S.ch}px)`;
-function w_hang(S,x,y,w,h){const n=S.next(w===2&&h===1?2:1);if(!n)return null;const e=document.createElement("button"),t={n,x,y,w,h,e,was:0};e.className="work";e.dataset.n=n;e.ariaLabel=window.english?english("Voir l’œuvre en grand"):"Voir l’œuvre en grand";e.style.width=w*S.cw+"px";e.style.height=h*S.ch+"px";e.innerHTML=`<img src="wall/${n}.jpg" alt="" decoding="async" draggable="false">`;w_place(S,t);S.el.append(e);return t}
+function w_hang(S,x,y,w,h){const n=S.next(w===2&&h===1?2:1);if(!n)return null;const e=document.createElement("button"),t={n,x,y,w,h,e,was:0,born:S.tick};e.className="work";e.dataset.n=n;e.ariaLabel=window.english?english("Voir l’œuvre en grand"):"Voir l’œuvre en grand";e.style.width=w*S.cw+"px";e.style.height=h*S.ch+"px";e.innerHTML=`<img src="wall/${n}.jpg" alt="" decoding="async" draggable="false">`;w_place(S,t);S.el.append(e);return t}
 // what can move now: [painting, direction, does it leave]. "shut" = cells that are being left at this moment
-function w_moves(S,shut){const O=[];for(const t of S.T){if(t.fresh||t.was===S.tick||t.e.matches(":hover,:focus-visible"))continue;for(const[dx,dy]of DIRS){if(t.back===dx+","+dy&&S.tick-t.was<9)continue;
+function w_moves(S,shut){const O=[];for(const t of S.T){if(t.fresh||t.was===S.tick||w_held(t.e))continue;for(const[dx,dy]of DIRS){if(t.back===dx+","+dy&&S.tick-t.was<9)continue;
   const edge=dx>0?t.x+t.w===S.C:dx<0?t.x===0&&S.narrow:dy>0?t.y+t.h===S.R:t.y===0&&!S.narrow;if(edge){O.push([t,dx,dy,1]);continue}
   let ok=1;for(let i=0;i<(dx?t.h:t.w);i++){const x=dx>0?t.x+t.w:dx<0?t.x-1:t.x+i,y=dy>0?t.y+t.h:dy<0?t.y-1:t.y+i;if(x<0||y<0||x>=S.C||y>=S.R||at_(S,x,y)||shut.has(x+","+y)){ok=0;break}}if(ok)O.push([t,dx,dy,0])}}return O}
 // the places at an open edge where a new painting fits, the largest first
 function w_gates(S,shut){for(const[w,h]of[[2,2],[2,1],[1,1]]){const O=[];for(let y=0;y+h<=S.R;y++)for(let x=0;x+w<=S.C;x++){let ok=1;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(at_(S,x+i,y+j)||shut.has((x+i)+","+(y+j)))ok=0;if(!ok)continue;if(x+w===S.C)O.push([x,y,w,h,1,0]);if(x===0&&S.narrow)O.push([x,y,w,h,-1,0]);if(y+h===S.R)O.push([x,y,w,h,0,1]);if(y===0&&!S.narrow)O.push([x,y,w,h,0,-1])}if(O.length)return O[Math.floor(Math.random()*O.length)]}return null}
 // one painting starts, the ones behind it follow in the same direction at the same moment, like a train, and a new one closes the row if it began at an open edge
+// nobody stays for ever: who has hung too long is pushed to the nearest open edge, with everything that stands in its way
+// a painting waits for the mouse only while the mouse is moving, and is free again once its large view is closed
+const STAY=16;let mouse_=0;addEventListener("pointermove",()=>mouse_=performance.now(),{passive:true});document.addEventListener("close",()=>setTimeout(()=>{if(document.activeElement?.closest?.(".well"))document.activeElement.blur()},0),true);
+const w_held=e=>e.matches(":focus-visible")||e.matches(":hover")&&performance.now()-mouse_<4000;
+function w_push(S,leave){const t=S.T.filter(t=>S.tick-t.born>(t.w*t.h===4?STAY:STAY*2)&&!t.fresh).sort((a,b)=>(S.tick-b.born)*b.w*b.h-(S.tick-a.born)*a.w*a.h)[0];if(!t)return;
+ const ways=DIRS.map(([dx,dy])=>[dx,dy,dx>0?S.C-t.x-t.w:dx<0?S.narrow?t.x:99:dy>0?S.R-t.y-t.h:S.narrow?99:t.y]).filter(d=>d[2]<99).sort((a,b)=>a[2]-b[2]);
+ for(const[dx,dy]of ways){const G=[t],n=dx?t.w:t.h;for(let i=0;i<G.length;i++){const g=G[i];for(const o of S.T)if(!G.includes(o)&&(dx?o.y<g.y+g.h&&o.y+o.h>g.y&&(o.x-g.x)*dx>0:o.x<g.x+g.w&&o.x+o.w>g.x&&(o.y-g.y)*dy>0))G.push(o)}
+  if(G.some(g=>g.fresh||w_held(g.e)))continue;G.forEach(leave);
+  for(const g of G){g.was=S.tick;g.back=-dx+","+-dy;g.x+=dx*n;g.y+=dy*n;if(g.x<0||g.y<0||g.x+g.w>S.C||g.y+g.h>S.R){if(dx)g.x=dx>0?Math.max(g.x,S.C):Math.min(g.x,-g.w);else g.y=dy>0?Math.max(g.y,S.R):Math.min(g.y,-g.h);S.T.splice(S.T.indexOf(g),1);setTimeout(()=>g.e.remove(),SLIDE+60)}w_place(S,g)}return}}
 function w_shift(S){S.tick++;const shut=new Set,free=()=>S.C*S.R-S.T.reduce((a,t)=>a+t.w*t.h,0),leave=t=>{for(let j=0;j<t.h;j++)for(let i=0;i<t.w;i++)shut.add((t.x+i)+","+(t.y+j))};
  const enter=(x,y,w,h,dx,dy)=>{const t=w_hang(S,x-dx*w,y-dy*h,w,h);if(!t)return;t.x=x;t.y=y;t.fresh=1;t.was=S.tick;t.back=-dx+","+-dy;S.T.push(t);const go=()=>{t.e.offsetWidth;w_place(S,t);setTimeout(()=>t.fresh=0,SLIDE)};t.e.firstChild.decode().then(go,go)};
+ if(free()<5)w_push(S,leave);
  for(let k=0;k<2;k++){const f=free(),g=f>2&&(f>3||Math.random()<.75)?w_gates(S,shut):null;
   if(g){enter(g[0],g[1],g[2],g[3],-g[4],-g[5]);continue}
   const M=w_moves(S,shut),inside=M.filter(m=>!m[3]),out=M.filter(m=>m[3]),L=f<=2&&!k&&Math.random()<.4||!inside.length&&f<=3?out:inside;if(!L.length)continue;
   const[t,dx,dy,off]=L.map(m=>[Math.random()*(S.tick-m[0].was+1)*(m[3]?1:m[0].w*m[0].h),m]).sort((a,b)=>b[0]-a[0])[0][1],n=off?dx?t.w:t.h:1;
   let q=t,x,y;for(;;){x=q.x;y=q.y;leave(q);q.was=S.tick;q.back=-dx+","+-dy;q.x+=dx*n;q.y+=dy*n;w_place(S,q);
-   const b=at_(S,dx>0?x-1:dx<0?x+q.w:x,dy>0?y-1:dy<0?y+q.h:y);if(!b||b===q||b.fresh||b.was===S.tick||b.e.matches(":hover,:focus-visible")||(dx?b.y!==y||b.h!==q.h:b.x!==x||b.w!==q.w))break;q=b}
+   const b=at_(S,dx>0?x-1:dx<0?x+q.w:x,dy>0?y-1:dy<0?y+q.h:y);if(!b||b===q||b.fresh||b.was===S.tick||w_held(b.e)||(dx?b.y!==y||b.h!==q.h:b.x!==x||b.w!==q.w))break;q=b}
   if(off){S.T.splice(S.T.indexOf(t),1);setTimeout(()=>t.e.remove(),SLIDE+60)}
   // the free cells behind the last one
   const w=dx?n:q.w,h=dy?n:q.h,X=dx<0?x+q.w-n:x,Y_=dy<0?y+q.h-n:y,open=dx>0?X===0&&S.narrow:dx<0?X+w===S.C:dy>0?Y_===0&&!S.narrow:Y_+h===S.R;if(open&&!(w===1&&h===2)&&free()-w*h>=1)enter(X,Y_,w,h,dx,dy)}}
