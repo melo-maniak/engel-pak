@@ -86,7 +86,7 @@ function scene(y,time){const w=cv.width,h=cv.height,a=w/h,W=a>1?.6:.82,px=W*w/74
  gl.disable(gl.BLEND);gl.useProgram(pr)}
 function page(){const H=vh(),y=scrollY/H;wall(y);life();
  let now=0;for(let n=1;n<=CH.length;n++)if(document.getElementById("chapitre-"+n).getBoundingClientRect().top<H*.6)now=n;
- nav.querySelectorAll(".nums a").forEach((e,i)=>i+1===now?e.setAttribute("aria-current","true"):e.removeAttribute("aria-current"));const t=now?CH[now-1].t:"",e=nav.querySelector(".now");if(e.textContent!==t)e.textContent=t;document.body.classList.toggle("gone",y>.04)}
+ nav.querySelectorAll(".nums a").forEach((e,i)=>i+1===now&&document.getElementById("musees").getBoundingClientRect().top>=H*.6?e.setAttribute("aria-current","true"):e.removeAttribute("aria-current"));const late=[["musees","Où le voir"],["livres","Livres"],["atelier","L’atelier"],["contact","Contact"]].reduce((a,[k,n])=>document.getElementById(k).getBoundingClientRect().top<H*.6?n:a,""),t=late||(now?CH[now-1].t:""),e=nav.querySelector(".now");if(e.textContent!==t)e.textContent=t;document.body.classList.toggle("gone",y>.04)}
 // the splash runs in real time once the drop touches the paper, like a real one; going back up, the ink gathers again
 let hit=0,then=0;
 let was=0;function tick(time){awake=0;const y=scrollY/vh(),dt=Math.min(50,time-then);then=time;hit=c01(hit+(y>=HIT?dt/900:-dt/260));page();
