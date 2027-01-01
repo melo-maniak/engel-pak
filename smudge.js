@@ -9,11 +9,11 @@ function shoot(W,H,k){const c=document.createElement("canvas"),x=c.getContext("2
  const paint=(e,a)=>{const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(cs.display==="none")return;a*=+cs.opacity;if(a<.04)return;const gone=out(r),seen=cs.visibility!=="hidden";if(gone&&r.height&&r.width&&e.parentNode===story)return;x.globalAlpha=a;
   if(seen&&!gone){if(!/, 0\)$|transparent/.test(cs.backgroundColor)){x.fillStyle=cs.backgroundColor;x.fillRect(r.left,r.top,r.width,r.height)}
    if(e.tagName==="CANVAS"&&e.width)x.drawImage(e,r.left,r.top,r.width,r.height);
-   else if(e.tagName==="IMG"&&e.complete&&e.naturalWidth){let w=r.width,h=r.height,q=e.naturalWidth/e.naturalHeight;if(cs.objectFit==="contain"){if(w/h>q)w=h*q;else h=w/q}x.drawImage(e,r.left+(r.width-w)/2,r.top+(r.height-h)/2,w,h)}
+   else if(e.tagName==="IMG"&&e.complete&&e.naturalWidth){let w=r.width,h=r.height,q=e.naturalWidth/e.naturalHeight;if(cs.objectFit==="contain"){if(w/h>q)w=h*q;else h=w/q}const end=cs.objectPosition.startsWith("100%");x.drawImage(e,end?r.right-w:r.left+(r.width-w)/2,end?r.top:r.top+(r.height-h)/2,w,h)}
    else if(e.tagName==="svg"){for(const p of e.querySelectorAll("path,image")){if(p.closest("defs"))continue;const m=p.getScreenCTM(),f=getComputedStyle(p).fill;if(!m||f.startsWith("url")&&p.tagName==="path")continue;x.save();x.transform(m.a,m.b,m.c,m.d,m.e,m.f);if(p.tagName==="path"){if(f!=="none"){x.fillStyle=f;x.fill(new Path2D(p.getAttribute("d")),"evenodd")}}
      else{const id=(p.getAttribute("clip-path")||"").match(/#([\w-]+)/),q=id&&document.querySelector(`#${id[1]} path`),i=svgPic(p.getAttribute("href"));if(q)x.clip(new Path2D(q.getAttribute("d")));const g=n=>+p.getAttribute(n);if(i)x.drawImage(i,g("x"),g("y"),g("width"),g("height"))}x.restore()}return}}
   for(const n of e.childNodes)if(n.nodeType===1)paint(n,a);else if(n.nodeType===3&&seen)letters(n,cs),x.globalAlpha=a};
- const th=document.getElementById("thread");for(const e of[cv,th,story])paint(e,1);x.globalCompositeOperation="difference";paint(document.getElementById("dates"),1);x.globalCompositeOperation="source-over";paint(nav,1);return c}
+ const th=document.getElementById("thread");for(const e of[cv,th,story])paint(e,1);x.globalCompositeOperation="difference";paint(document.getElementById("dates"),1);x.globalCompositeOperation="source-over";paint(sheet,1);paint(sign.firstChild,1);return c}
 const svgPic=h=>[...document.images].find(i=>i.getAttribute("src")===h&&i.naturalWidth);
 function smudger(){const g=sweep.getContext("webgl",{premultipliedAlpha:true,antialias:false});if(!g)return null;
  const head=`precision highp float;varying vec2 u;uniform float A;

@@ -1,6 +1,6 @@
 /* Paper is white, ink is black, every colour on the page comes from his paintings. Jost: the letters of 1927, when he painted in Montparnasse. */
 @font-face{font-family:Jost;src:url(Jost.ttf);font-weight:100 900;font-display:swap}
-:root{--ink:#0d0c0c;--paper:#fbfbfa;--edge:clamp(20px,5vw,84px);--bar:54px}
+:root{--ink:#0d0c0c;--paper:#fbfbfa;--edge:clamp(20px,5vw,84px);--bar:0px}
 body{font:400 clamp(1.06rem,.96rem + .42vw,1.36rem)/1.55 Jost,"Century Gothic",sans-serif;color:var(--ink)}
 #c{z-index:0;pointer-events:none}#thread{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none}
 #story,#story,#fall{position:relative}
@@ -11,24 +11,23 @@ body{font:400 clamp(1.06rem,.96rem + .42vw,1.36rem)/1.55 Jost,"Century Gothic",s
 #dates{position:fixed;inset:0;overflow:hidden;pointer-events:none;color:#fff;mix-blend-mode:difference}
 .date{position:absolute;top:0;left:32.6vw;right:32.6vw;text-align:center;will-change:transform}
 .date b{display:block;font-weight:500;font-size:14.5vw;line-height:.8;letter-spacing:-.035em}.date p{margin:1.1em auto 0;max-width:19ch;font-size:1.12em;line-height:1.35;text-wrap:balance}
-/* the banner: a thin upright strip of off-white paper, his name, his numbers; it fades while the page moves */
-#chapters{color:#0d0c0c;position:fixed;z-index:3;left:0;top:0;bottom:0;width:var(--bar);display:flex;flex-direction:column;justify-content:space-between;background:#f7f5ef;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s}
-body.open #chapters,body.gone #chapters{opacity:1;visibility:visible;transition:opacity .9s ease}body.moving #chapters{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
-#chapters a{display:block;color:inherit;text-decoration:none}#chapters img{display:block;width:auto}
-#chapters .home{position:relative;flex:none;width:var(--bar);height:74px}#chapters .home img{position:absolute;left:50%;top:50%;width:46px;height:auto;transform:translate(-50%,-50%)}
-.nums{display:flex;flex-direction:column}#chapters .nums a{display:flex;align-items:center;height:clamp(30px,5.6vh,46px);white-space:nowrap}.nums i{flex:none;display:grid;place-items:center;width:var(--bar);opacity:.4;transition:opacity .3s}#chapters .nums img{height:16px}.nums b{font-weight:400;font-size:1rem;opacity:0;transition:opacity .3s}
-.nums a:hover i,.nums a[aria-current] i{opacity:1}.nums a:hover b,.nums a[aria-current] b{font-weight:500}
-.more{flex:none;display:grid;justify-items:center;width:var(--bar);font-size:.8rem}#chapters .more a{padding:.42rem 0;opacity:.7}#chapters .more a:hover{opacity:1}
-.now{flex:none;width:var(--bar);height:146px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:1rem;white-space:nowrap;transition:opacity .3s}
-
-#chapters #again{position:static;flex:none;width:var(--bar);height:58px;padding:0;background:none;font:400 .8rem/1 Jost,sans-serif;color:inherit;opacity:.62;pointer-events:auto;transition:opacity .3s}#chapters #again:hover{opacity:1}
-#chapters :focus-visible{outline:1.5px solid currentColor;outline-offset:-4px}
+/* no strip: his sign lies on the page itself, black on white and white on black; the contents are a page of their own */
+#chapters{position:static;color:#0d0c0c}
+.sign{position:fixed;z-index:5;left:clamp(14px,1.7vw,28px);top:clamp(12px,2vh,22px);display:flex;align-items:center;gap:.9rem;padding:.45rem .8rem .45rem .6rem;border:0;background:#fbfbfa;color:#0d0c0c;font:400 1.02rem/1 Jost,sans-serif;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .9s,visibility 0s .9s}.sign img{width:clamp(54px,4.6vw,76px);height:auto;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}.sign:hover img{transform:rotate(-5deg) scale(1.08)}.now:empty::before{content:"Sommaire"}#chapters.open .now{font-size:0}#chapters.open .now::after{content:"Fermer";font-size:1.02rem}
+body.open .sign,body.gone .sign{opacity:1;visibility:visible;transition:opacity .9s}body.moving #chapters:not(.open) .sign{opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.sheet{position:fixed;z-index:4;inset:0;background:#fbfbfa;display:grid;grid-template-columns:minmax(0,1fr) min(34vw,58vh);grid-template-rows:1fr auto;column-gap:5vw;padding:clamp(84px,13vh,130px) clamp(28px,6vw,110px) clamp(22px,4.5vh,48px);visibility:hidden;clip-path:circle(0 at 60px 40px);transition:clip-path .55s cubic-bezier(.6,0,.8,.4),visibility 0s .55s;cursor:pointer}#chapters.open .sheet{visibility:visible;clip-path:circle(150vmax at 60px 40px);transition:clip-path .9s cubic-bezier(.3,.1,.2,1)}
+.sheet a{color:inherit;text-decoration:none}.nums{display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;max-height:68vh}.nums a{display:flex;align-items:baseline;gap:clamp(.8rem,1.6vw,1.9rem);width:fit-content;transition:transform .45s cubic-bezier(.2,.9,.3,1),opacity .3s}.nums i{flex:none;width:clamp(30px,3.4vw,56px)}.nums i img{height:clamp(15px,2.5vh,24px);width:auto;display:block}.nums b{font:400 clamp(1.9rem,min(7.9vh,4.5vw),5.6rem)/1.02 Abril,serif;letter-spacing:-.02em;white-space:nowrap}.nums em{font-style:normal;font-size:1rem;white-space:nowrap}
+.nums:hover a:not(:hover){opacity:.28}.nums a:hover{transform:translateX(1.1vw)}.nums a[aria-current] b{text-decoration:underline;text-decoration-thickness:.055em;text-underline-offset:.13em}
+.more{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.4rem clamp(1.2rem,2.6vw,2.8rem);padding-top:clamp(14px,2.6vh,28px);margin-top:3.5vh;border-top:5px solid #0d0c0c;font-size:1.12rem}.more a:hover,.more #again:hover{text-decoration:underline;text-underline-offset:.25em}
+.more #again{position:static;margin-left:auto;padding:0;background:none;font:inherit;color:inherit;opacity:1;pointer-events:auto}
+.peek{position:relative;align-self:stretch;grid-area:1/2}.nums{grid-area:1/1}.peek img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:100% 0;opacity:0;transform:translateX(2vw) rotate(1.5deg);transition:opacity .35s,transform .6s cubic-bezier(.2,.9,.3,1)}.peek img.on{opacity:1;transform:none}
+#chapters :focus-visible{outline:2px solid currentColor;outline-offset:5px}
 #sweep{display:none;position:fixed;z-index:6;inset:0;width:100vw;height:100vh;pointer-events:auto}
 #hint{position:fixed;z-index:2;left:50%;bottom:22px;bottom:calc(100lvh - 100svh + 22px);transform:translateX(-50%);background:#f7f5eff2;padding:.3rem .9rem;font-size:.95rem;opacity:0;transition:opacity .6s;pointer-events:none}
 body.open #hint{opacity:1}body.gone #hint{opacity:0}
 @media(max-width:760px){
- :root{--bar:34px}.c0,.c3{display:none}.col{width:18vw}.c1{left:calc(var(--bar) + 1vw)}.c2{right:1vw}.date{left:28vw;right:24vw}.date b{font-size:17vw}.date p{font-size:.95rem}
- .more{font-size:.8rem}#chapters .more a{writing-mode:vertical-rl;transform:rotate(180deg);padding:.5rem 0}#chapters .now{display:none}#chapters .home{height:58px}#chapters .home img{width:30px}#chapters .nums a{height:42px}#chapters .nums img{height:14px}#chapters #again{font-size:.68rem}.now{font-size:.95rem}
+ .c0,.c3{display:none}.col{width:18vw}.c1{left:calc(var(--bar) + 1vw)}.c2{right:1vw}.date{left:28vw;right:24vw}.date b{font-size:17vw}.date p{font-size:.95rem}
+ .sheet{display:flex;flex-direction:column;padding:92px 24px 26px}.peek{display:none}.nums{flex:1;max-height:none}.nums b{font-size:min(7.9vw,6.6vh)}.nums em{display:none}.more #again{margin-left:0}
 }
-@media(prefers-reduced-motion:reduce){#hint,#chapters{transition:none}}
+@media(prefers-reduced-motion:reduce){#hint,.sign,.sheet,.peek img{transition:none}}
 body{background:none}   /* so the colour that runs out of the paintings is seen */

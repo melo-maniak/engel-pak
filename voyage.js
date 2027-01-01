@@ -8,9 +8,13 @@ const WALL0=2.7,STEP=.82,WALL1=WALL0+STEP*DATES.length,ABOVE=WALL1+.2,HIT=ABOVE+
 let later;const story=document.getElementById("story"),nav=document.getElementById("chapters");
 story.innerHTML=`<section id="fall" style="height:${(FREE+.6)*100}vh"><div id="wall" style="top:${(WALL0-.6)*100}vh;height:${(WALL1-WALL0+2.2)*100}vh"><div id="stage"></div></div></section>`+VIE;
 document.body.insertAdjacentHTML("beforeend",'<div id="dates" aria-hidden="true"></div><div id="hint" aria-hidden="true">Défilez</div>');story.insertAdjacentHTML("beforebegin",'<canvas id="thread" aria-hidden="true"></canvas>');
-nav.innerHTML='<a class="home" href="#" aria-label="Engel-Pak, retour à l’ouverture"><img src="ui/EP.png" alt=""></a><span class="nums">'+CH.map((c,n)=>`<a href="#chapitre-${n+1}" aria-label="Chapitre ${n+1} : ${c.t}"><i><img src="ui/${["I","II","III","IV","V","VI"][n]}.png" alt=""></i></a>`).join("")+'</span><span class="more"><a href="#musees">Musées</a><a href="#livres">Livres</a><a href="#atelier">Atelier</a><a href="#contact">Contact</a></span><span class="now" aria-live="polite"></span>';nav.append(btn);nav.querySelectorAll(".nums a").forEach((a,i)=>{a.title_=CH[i].t;for(const k of["mouseenter","mouseleave"])a.addEventListener(k,()=>wake())});btn.textContent="Revoir";btn.setAttribute("aria-label","Revoir l’ouverture");
-nav.onclick=e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();brush(()=>{if(a.className==="home")return scrollTo(0,0);scrollTo(0,scrollY+document.querySelector(a.hash).getBoundingClientRect().top+(a.hash.startsWith("#chap")?vh()*.06:0))})};
-document.addEventListener("click",e=>{if(e.target!==btn||btn.through)return;e.stopImmediatePropagation();brush(()=>{btn.through=1;btn.click();btn.through=0})},true);
+// at rest only his sign and the name of the chapter; a click opens the contents, a whole page
+const PEEK=["WC_DSCF4164","OI_D6632825b","29_DSCF4160","48_D6632759b","58_DSCF4113","61_D6632765b"];
+nav.innerHTML='<button class="sign" aria-expanded="false" aria-controls="sheet" aria-label="Sommaire"><img src="ui/EP.png" alt="Engel-Pak"><span class="now"></span></button><div class="sheet" id="sheet"><div class="nums">'+CH.map((c,n)=>`<a href="#chapitre-${n+1}"><i><img src="ui/${["I","II","III","IV","V","VI"][n]}.png" alt=""></i><b>${c.t}</b><em>${c.w}</em></a>`).join("")+'</div><div class="more"><a class="home" href="#">Ouverture</a><a href="#musees">Musées</a><a href="#livres">Livres</a><a href="#atelier">Atelier</a><a href="#contact">Contact</a></div><div class="peek" aria-hidden="true">'+PEEK.map(n=>`<img src="img/${n}.jpg" alt="" loading="lazy">`).join("")+'</div></div>';nav.querySelector(".more").append(btn);btn.textContent="Revoir l’ouverture";
+const sign=nav.querySelector(".sign"),sheet=nav.querySelector(".sheet"),peek=n=>nav.querySelectorAll(".peek img").forEach((m,i)=>m.classList.toggle("on",i===n)),open_sheet=o=>{nav.classList.toggle("open",o);sign.setAttribute("aria-expanded",o);if(o){const c=[...nav.querySelectorAll(".nums a")].findIndex(a=>a.hasAttribute("aria-current"));nav.querySelectorAll(".peek img").forEach(m=>m.loading="eager");peek(Math.max(0,c))}};
+sign.onclick=()=>open_sheet(!nav.classList.contains("open"));nav.querySelectorAll(".nums a").forEach((a,i)=>{a.title_=CH[i].t;for(const k of["mouseenter","focus"])a.addEventListener(k,()=>peek(i))});addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("open")&&!document.querySelector("dialog[open]")){open_sheet(false);sign.focus()}});sheet.addEventListener("click",e=>{if(!e.target.closest("a,button"))open_sheet(false)});addEventListener("wheel",()=>{if(nav.classList.contains("open"))open_sheet(false)},{passive:true});
+nav.onclick=e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();brush(()=>{open_sheet(false);if(a.className==="home")return scrollTo(0,0);scrollTo(0,scrollY+document.querySelector(a.hash).getBoundingClientRect().top+(a.hash.startsWith("#chap")?vh()*.06:0))})};
+document.addEventListener("click",e=>{if(e.target!==btn||btn.through)return;e.stopImmediatePropagation();brush(()=>{open_sheet(false);btn.through=1;btn.click();btn.through=0})},true);
 // ---- the wall: four columns, two go up and two go down, only when we scroll. The older paintings come first
 const stage=document.getElementById("stage"),board=document.getElementById("dates"),COLS=[[0,1],[1,-1],[2,-1],[3,1]].map(([c,dir])=>({c,dir,L:[]}));
 WALL.forEach((w,i)=>COLS[[0,2,1,3][i%4]].L.push(w));board.innerHTML=DATES.map(d=>`<div class="date"><b>${d[0]}</b><p>${d[1]}</p></div>`).join("");
@@ -82,7 +86,7 @@ function scene(y,time){const w=cv.width,h=cv.height,a=w/h,W=a>1?.6:.82,px=W*w/74
  gl.disable(gl.BLEND);gl.useProgram(pr)}
 function page(){const H=vh(),y=scrollY/H;wall(y);life();
  let now=0;for(let n=1;n<=CH.length;n++)if(document.getElementById("chapitre-"+n).getBoundingClientRect().top<H*.6)now=n;
- nav.querySelectorAll(".nums a").forEach((e,i)=>i+1===now?e.setAttribute("aria-current","true"):e.removeAttribute("aria-current"));const o=nav.querySelector(".nums a:hover"),t=o?o.title_:now?CH[now-1].t:"",e=nav.querySelector(".now");if(e.textContent!==t)e.textContent=t;document.body.classList.toggle("gone",y>.04)}
+ nav.querySelectorAll(".nums a").forEach((e,i)=>i+1===now?e.setAttribute("aria-current","true"):e.removeAttribute("aria-current"));const t=now?CH[now-1].t:"",e=nav.querySelector(".now");if(e.textContent!==t)e.textContent=t;document.body.classList.toggle("gone",y>.04)}
 // the splash runs in real time once the drop touches the paper, like a real one; going back up, the ink gathers again
 let hit=0,then=0;
 let was=0;function tick(time){awake=0;const y=scrollY/vh(),dt=Math.min(50,time-then);then=time;hit=c01(hit+(y>=HIT?dt/900:-dt/260));page();
@@ -90,7 +94,7 @@ let was=0;function tick(time){awake=0;const y=scrollY/vh(),dt=Math.min(50,time-t
  {const lies=y>=FREE,S=cv.style;if(lies!==cv.lies){cv.lies=lies;S.position=lies?"absolute":"fixed"}S.top=lies?FREE*vh()+"px":"0"}
  if(y>.002){if(!skipped){t0=performance.now()-END*1000;cancelAnimationFrame(raf);btn.classList.add("on");document.body.classList.add("open");draw(END);skipped=true}
   if(y<FREE+1){cv.style.visibility="";scene(y,time);if(!document.hidden)wake()}else cv.style.visibility="hidden"}
- else if(was>.002){Object.assign(trip,{near:1,zoom:1,tilt:0});cv.style.visibility="";if(btn.classList.contains("on"))draw(END);skipped=false}
+ else if(was>.002){Object.assign(trip,{near:1,zoom:1,tilt:0});cv.style.visibility="";if(btn.classList.contains("on")){draw(END);still_()}skipped=false}
  was=y}
 function wake(){if(!awake)awake=requestAnimationFrame(tick)}
 // the banner steps aside while the page moves and comes back when it rests
