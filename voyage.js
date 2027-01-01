@@ -59,14 +59,14 @@ const pd=gl.createProgram();gl.attachShader(pd,sh(gl.VERTEX_SHADER,"attribute ve
 const UD={},ud=k=>UD[k]??=gl.getUniformLocation(pd,k);let dashTex=null,awake=0,skipped=false;
 const span=(y,a,b)=>c01((y-a)/(b-a)),smooth=x=>x*x*(3-2*x);
 {const im=new Image;im.onload=()=>{dashTex=gl.createTexture();gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,dashTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);wake()};im.src=EP.dash}
-function scene(y,time){const w=cv.width,h=cv.height,a=w/h,W=a>1?.6:.88,px=W*w/745;
+function scene(y,time){const w=cv.width,h=cv.height,a=w/h,W=a>1?.6:.82,px=W*w/745;
  trip.near=y>0?Math.exp(Math.pow(span(y,0,1.7),1.25)*3.7)+1e-4:1;trip.zoom=1.0001+.5*smooth(span(y,0,2.4));trip.tilt=span(y,.95,2.5);
  if(y<2.5)draw(END);else{gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}
  if(!dashTex)return;
  // the drop: where the dash was, then in the middle; at the end we look down on it: it comes close, then falls away from us
  const go=smooth(span(y,.9,2.3)),up=smooth(span(y,ABOVE,ABOVE+1.1)),down=span(y,ABOVE+.9,HIT),base=h*(a>1?.085:.055),sx=w/2,sy=h*.44;
  let r=mix(9*px,base,smooth(span(y,.9,2.5)));r*=(1+1.35*up)*mix(1,.13,Math.pow(down,1.5));
- const x=mix(w/2+10*px,sx,go),cy=mix(h/2+6*px,mix(h*.46,sy,up),go),tail=.95*smooth(span(y,2.4,3.4))*(1-up)*(.86+.14*Math.sin(y*4)),here=y<HIT?1:0,land=span(y,HIT,FREE+.1),lift=Math.max(0,y-FREE)*h;
+ const x=mix(w/2+(a>1?10:-7)*px,sx,go),cy=mix(h/2+6*px,mix(h*.46,sy,up),go),tail=.95*smooth(span(y,2.4,3.4))*(1-up)*(.86+.14*Math.sin(y*4)),here=y<HIT?1:0,land=span(y,HIT,FREE+.1),lift=Math.max(0,y-FREE)*h;
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  {gl.useProgram(pd);gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,dashTex);gl.uniform1i(ud("dash"),8);gl.uniform1i(ud("paint"),0);gl.uniform2f(ud("R"),w,h);gl.uniform2f(ud("C"),x,cy);gl.uniform2f(ud("S"),sx+(1-down)*h*.10*up,sy+(1-down)*h*.13*up-lift);
   for(const[k,v]of Object.entries({unit:px,rad:r,m:smooth(span(y,.45,1.7)),tail,spin:y*1.1,T:time/1000,shade:here&&up>0?Math.max(.001,1-down*up)*(up>.02?1:0):0,land,here,lift:here*c01(up*1.6)}))gl.uniform1f(ud(k),v);gl.drawArrays(gl.TRIANGLES,0,3)}

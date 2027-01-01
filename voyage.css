@@ -21,7 +21,7 @@ body.open #chapters,body.gone #chapters{transform:none}
 .now{font-size:.95rem}
 #chapters #again{position:static;margin-left:auto;padding:6px 0;background:none;font:400 .95rem/1 Jost,sans-serif;color:inherit;opacity:.62;pointer-events:auto;transition:opacity .3s}#chapters #again:hover{opacity:1}
 #chapters :focus-visible{outline:1.5px solid currentColor;outline-offset:3px}
-#hint{position:fixed;z-index:2;left:50%;bottom:22px;transform:translateX(-50%);background:#f7f5eff2;padding:.3rem .9rem;font-size:.95rem;opacity:0;transition:opacity .6s;pointer-events:none}
+#hint{position:fixed;z-index:2;left:50%;bottom:22px;bottom:calc(100lvh - 100svh + 22px);transform:translateX(-50%);background:#f7f5eff2;padding:.3rem .9rem;font-size:.95rem;opacity:0;transition:opacity .6s;pointer-events:none}
 body.open #hint{opacity:1}body.gone #hint{opacity:0}
 @media(max-width:760px){
  .c0,.c3{display:none}.col{width:27vw}.c1{left:-3vw}.c2{right:-3vw}.date{left:25vw;right:25vw}.date b{font-size:19vw}.date p{font-size:.95rem}
