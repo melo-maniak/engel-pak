@@ -103,3 +103,4 @@ footer{margin-top:16vh;font-size:.95rem;line-height:1.5}footer p{max-width:62ch!
 }
 
 @media(max-width:760px){.contact p{max-width:34ch}.flow{padding-left:34px}}
+.dream.free .work span{display:none}   /* the year is shown when the painting is opened */
