@@ -61,7 +61,7 @@ ${open_(6,"croix","left","Dans les dernières années, il ne garde que des geste
 
 // ---------------------------------------------------------------- the line
 const HEAD=.66;let segs=[],scenes=[],bgs=[];
-const th=()=>document.getElementById("thread"),BAR=()=>innerWidth<760?40:72;
+const th=()=>document.getElementById("thread"),BAR=()=>innerWidth<760?34:54;
 // from one place to the next in one calm curve; it leaves and arrives straight down, so the pieces join without a corner
 function curve(P,x0,y0,x1,y1){const n=Math.max(10,Math.ceil((Math.abs(y1-y0)+Math.abs(x1-x0))/5));for(let i=P.length?1:0;i<=n;i++){const u=i/n;P.push([mix(x0,x1,u*u*(3-2*u)),y0+(y1-y0)*u])}return P}
 // wet ink: a black body and a thin light along its left side, like the drop
@@ -98,7 +98,7 @@ function layLife(){const B=BAR(),W=innerWidth-B,H=vh(),narrow=innerWidth<760,edg
   else if(s.k==="night"){const m=narrow?edge*.6:W/2;curve(P,x,0,m,Math.min(bh*.4,H*.4));curve(P,m,Math.min(bh*.4,H*.4),m,bh);add();x=m}
   else x=out})}
 const lum=c=>(c[0]*.3+c[1]*.6+c[2]*.1);let shake=0,oldY=0,ink=[13,12,12];
-function life(){const B=BAR(),H=vh(),W=innerWidth-B,c=th(),d=Math.min(devicePixelRatio||1,2),x=c.getContext("2d"),Y=scrollY/H,root=document.documentElement.style;if(c.width!==(W*d|0)||c.height!==(H*d|0)){c.width=W*d;c.height=H*d}x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
+function life(){const B=BAR(),H=vh(),W=innerWidth-B,c=th(),d=Math.min(devicePixelRatio||1,2),x=c.getContext("2d"),Y=scrollY/H,root=document.documentElement.style;if(c.width!==(innerWidth*d|0)||c.height!==(H*d|0)){c.width=innerWidth*d;c.height=H*d}x.setTransform(d,0,0,d,B*d,0);x.clearRect(-B,0,W+B,H);
  const v=Math.min(60,Math.abs(scrollY-oldY));oldY=scrollY;shake+=(v-shake)*.18;if(scenes.length===0)return;if(Y<HIT){root.backgroundColor="";root.setProperty("--ink","#0d0c0c");return}
  // the paper takes the colour of the part we are in
  let col=bgs[0].c;for(let i=1;i<bgs.length;i++){const t=bgs[i].el.getBoundingClientRect().top;const d=lum(bgs[i-1].c)<60&&bgs[i-1].s.k==="glass",a=d?.3:.75;if(t<H*a)col=bgs[i-1].c.map((q,k)=>mix(q,bgs[i].c[k],smooth(c01((H*a-t)/(H*(d?.25:.55))))))}
@@ -123,13 +123,13 @@ const ACT={
  // the line of ink is crossed by a second one, which trembles a little: a new part of the page begins
  flow(s,H,W,x,css){if(s.el.id==="atelier"&&s.top<H&&s.bot>0)drift();if(!s.rail)return;const k=s.el.cutk=Math.max(s.el.cutk||0,c01((H*HEAD-s.top-s.rail[1])/(H*.32)));if(k)rail(s,H,W,x,css,(u,q)=>(Math.sin(u*.11+oldY*.05)*.5+Math.sin(u*.27+oldY*.11)*.35)*(2.2+shake*.9)*Math.pow(Math.max(0,Math.sin(q*3.14159)),3),s.top,smooth(k))},
  colours(s,H){[...s.el.children].forEach(b=>{const t=b.getBoundingClientRect(),w=b.querySelector(".work"),k=c01(1-t.top/H);w.style.transform=`scale(${(.86+.14*smooth(k)).toFixed(3)})`})},
- lids(s,H,W){const c=s.el.querySelector("canvas"),x=c.getContext("2d"),z=Math.min(1,1100/Math.max(W,H)),w=Math.round(W*z),h=Math.round(H*z),t=performance.now()/1000;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=x.createRadialGradient(w/2,h*.42,0,w/2,h*.42,Math.max(w,h)*.8);g.addColorStop(0,"#8f200d");g.addColorStop(.5,"#571006");g.addColorStop(1,"#230402");x.globalCompositeOperation="source-over";x.globalAlpha=1;x.fillStyle=g;x.fillRect(0,0,w,h);
+ lids(s,H){const W=innerWidth;const c=s.el.querySelector("canvas"),x=c.getContext("2d"),z=Math.min(1,1100/Math.max(W,H)),w=Math.round(W*z),h=Math.round(H*z),t=performance.now()/1000;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=x.createRadialGradient(w/2,h*.42,0,w/2,h*.42,Math.max(w,h)*.8);g.addColorStop(0,"#8f200d");g.addColorStop(.5,"#571006");g.addColorStop(1,"#230402");x.globalCompositeOperation="source-over";x.globalAlpha=1;x.fillStyle=g;x.fillRect(0,0,w,h);
   const R=Math.min(w,h),S=sun();[[0,-.20],[-.17,.07],[.17,.12]].forEach(([a,b],i)=>{const e=smooth(c01(s.p*5-.3-i*.5)),r=R*(.105+.006*Math.sin(t*1.9+i));if(!e)return;const X=w/2+(a+Math.sin(t*1.3+i*2.1)*.035+Math.sin(s.p*14+i)*.05)*R,Y=h*.40+(b+Math.cos(t*1.7+i*1.7)*.035+Math.cos(s.p*11+i*2)*.05)*R,q=x.createRadialGradient(X,Y,r*.6,X,Y,r*3);q.addColorStop(0,"rgba(255,120,20,.55)");q.addColorStop(.3,"rgba(230,60,10,.22)");q.addColorStop(1,"rgba(200,30,0,0)");x.globalAlpha=e;x.globalCompositeOperation="lighter";x.fillStyle=q;x.fillRect(X-r*3,Y-r*3,r*6,r*6);x.globalCompositeOperation="source-over";if(S){x.save();x.translate(X,Y);x.rotate(i*2.1+t*.05);x.drawImage(S,-r*1.25,-r*1.25,r*2.5,r*2.5);x.restore()}});x.globalAlpha=1;if(s.top<H&&s.bot>0&&!matchMedia("(prefers-reduced-motion:reduce)").matches)wake()},
  night(s,H){s.el.querySelectorAll(".work").forEach(b=>{const r=b.getBoundingClientRect(),k=c01(1-Math.abs(r.top+r.height/2-H*.5)/(H*.75));b.lit=Math.max(b.lit||0,.12+.88*smooth(c01(k*1.7)));b.style.opacity=b.lit.toFixed(3)})},
  glass(s,H){const q=smooth(c01(s.m*1.25)),e=s.el,m=`radial-gradient(ellipse ${(18+150*q).toFixed(1)}% ${(12+125*q).toFixed(1)}% at 50% ${(108-66*q).toFixed(1)}%,#000 ${(20+45*q).toFixed(0)}%,#0000 100%)`,l=e.querySelector(".lit").style;l.maskImage=l.webkitMaskImage=m;e.querySelector(".pane").style.opacity=(.2+.5*q).toFixed(3);e.querySelector(".halo").style.opacity=(q*q*.9*smooth(c01((s.bot/H-.45)/.45))).toFixed(3)}};
 // one sun for the three points: a round piece of his own paint (58_DSCF4113, made in build_pictures.py)
 const sunny=new Image;sunny.src="img/sun.webp";const sun=()=>sunny.complete&&sunny.naturalWidth?sunny:null;
-function rail(s,H,W,x,css,f,oy=s.stage.getBoundingClientRect().top,k=smooth(c01(s.m*3))){if(!s.rail||s.stage&&s.m<=0&&H*HEAD-oy<s.rail[1])return;const a=s.rail[0]*(1-k),b=mix(s.rail[0],W,k),w=innerWidth<760?3.2:4.6;x.lineJoin="round";x.beginPath();for(let u=a;u<=b;u+=2)u===a?x.moveTo(u,s.rail[1]+oy+f(u,u/W)):x.lineTo(u,s.rail[1]+oy+f(u,u/W));x.strokeStyle=css;x.lineWidth=w;x.stroke()}
+function rail(s,H,W,x,css,f,oy=s.stage.getBoundingClientRect().top,k=smooth(c01(s.m*3))){if(!s.rail||s.stage&&s.m<=0&&H*HEAD-oy<s.rail[1])return;const a=mix(s.rail[0],-BAR(),k),b=mix(s.rail[0],W,k),w=innerWidth<760?3.2:4.6;x.lineJoin="round";x.beginPath();for(let u=a;u<=b;u+=2)u===a?x.moveTo(u,s.rail[1]+oy+f(u,u/W)):x.lineTo(u,s.rail[1]+oy+f(u,u/W));x.strokeStyle=css;x.lineWidth=w;x.stroke()}
 // the atelier: every row wanders slowly, one to the left, the next to the right. Who takes a row holds it; some seconds after letting go it wanders on
 let held=null,drifting=0,bands=null;const calm=matchMedia("(prefers-reduced-motion:reduce)");
 function drift(){if(drifting)return;bands??=[...document.querySelectorAll(".band")].map(el=>({el,run:el.firstChild,dir:+el.dataset.dir,x:null,wait:0}));drifting=performance.now();requestAnimationFrame(go_)}
