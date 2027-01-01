@@ -12,12 +12,13 @@ vec3 pt(vec2 u){bool w=R.x>R.y;vec3 c=texture2D(paint,w?vec2(1.-u.y,u.x):u).rgb;
  vec2 b=((w?u:vec2(u.y,1.-u.x))-bareBox.xy)/bareBox.zw;return b.x>0.&&b.y>0.&&b.x<1.&&b.y<1.?mix(texture2D(bare,b).rgb,c,seen):c;}
 float lum(vec2 u){return dot(pt(u),vec3(.3,.59,.11));}
 // drops, each with its own place, moment and size: how deep we are in the ink, which way its edge lies, how wide its round rim is
-float ball(float w){return (.016+.15*w)*(R.x>R.y?1.:.62);}
+float ball(float w){return (.008+.25*w)*(R.x>R.y?1.:.62);}
 void drops(vec2 q,float a,out float d,out vec2 g,out float E,out vec2 S){d=-9.;S=vec2(0.);g=vec2(0.);E=.01;
  float big_=a>1.?1.:.62;
- for(int i=0;i<120;i++){if(float(i)>=landed)break;vec4 o=blobs[i];float u=o.z,f=float(i),few=step(o.w,0.),k=.07*big_;o.w=abs(o.w);vec2 c=o.xy*vec2(a,1.),v=q-c;if(few<.5){v.y-=.030*big_*(1.-exp(-u*4.));v.y*=v.y>0.?1.-.24*smoothstep(0.,1.6,u):1.;}
-  float l=length(v)+1e-4,r=mix(mix(ball(o.w),o.w*big_,1.-exp(-u*1.5)),o.w*big_*(1.-exp(-u*7.)),few)*(1.+.24*exp(-u*3.2)*sin(u*15.))+.018*u*(1.-few*.7);if(l>r*1.9+.16){d=max(d,r-l);continue;}
-  float far_=smoothstep(.25,1.,l/max(r,.001)),arm=pow(n(v/l*3.3+f*7.1),3.5)*1.5*exp(-u*.9)*(1.-few);l*=1.+((n(v/l*1.3+f*5.3)-.5)*.50+(n(v/l*3.1+f*3.7)-.5)*.14)*far_*smoothstep(0.,1.2,u);l/=1.+arm*far_;
+ for(int i=0;i<120;i++){if(float(i)>=landed)break;vec4 o=blobs[i];float u=o.z,f=float(i),few=step(o.w,0.),k=.07*big_,h1=fract(sin(o.x*91.7+o.y*47.3)*437.5),h2=fract(h1*57.31);if(few>.5){h1=.5;h2=.3;}o.w=abs(o.w);k*=clamp(o.w*9.,.16,1.);vec2 c=o.xy*vec2(a,1.),v=q-c;if(few<.5){v.y-=.030*big_*(1.-exp(-u*4.));v.y*=v.y>0.?1.-(.10+.26*h2)*smoothstep(0.,1.6,u):1.;float t_=(h1-.5)*2.6+1.57;vec2 ax=vec2(cos(t_),sin(t_));v+=ax*dot(v,ax)*(-.30*h2);}
+  float l=length(v)+1e-4,fast=1.-exp(-u*(9.+9.*h2)),r=mix(mix(ball(o.w)*.8,o.w*big_,fast*.66+.34*(1.-exp(-u*(.7+.9*h1)))),o.w*big_*(1.-exp(-u*8.)),few)*(1.+.20*exp(-u*(3.+3.*h1))*sin(u*(10.+9.*h2)))+.016*u*(1.-few*.8);if(l>r*1.95+k*1.5){d=max(d,r-l);continue;}
+  float far_=smoothstep(.25,1.,l/max(r,.001)),warp=1.;if(few<.5){vec2 z=q*(3.+.16/max(o.w,.02))+h1*40.;v+=(vec2(n(z),n(z+19.))-.5)*r*.62;l=length(v)+1e-4;}float arm=smoothstep(.52,.95,n(v/l*(1.5+1.5*h2)+h1*61.))*(.10+.75*h1*h1)*smoothstep(.015,.10,o.w)*exp(-u*1.5)*(1.-few);
+  float th=atan(v.y,v.x),soft=.15*h1*sin(th*2.+h2*40.)+.13*h2*sin(th*3.+h1*70.)+.05*sin(th*5.+h1*31.+1.3*sin(th+h2*50.))*smoothstep(.02,.08,o.w);l*=1.+soft*far_*(.45+.55*smoothstep(0.,.9,u))*(1.-few*.6);l/=1.+arm*far_*far_;
   float b=r-l,w=clamp(.5+.5*(b-d)/k,0.,1.);d=mix(d,b,w)+k*w*(1.-w);g=mix(g,-v/length(v+1e-5),w);E=mix(E,clamp(r*.8,.004,.062),w);S=mix(S,(c-q)*.86*(1.-smoothstep(.15,2.1,u)),w);}
  d+=.8*pow(clamp((tm-4.3)/3.3,0.,1.),3.);}
 // the light of the drop: a white room with tall windows (the same as in voyage.js)
@@ -55,9 +56,9 @@ void main(){
  dif=dif>0.?dif*.55:dif*.42;c*=1.+dif;c+=vec3(1.,.97,.9)*max(spec,0.)*.20;
  if(shine>0.)c=1.-(1.-min(c,1.))*(1.-min(wetlight(bend_)*shine,.8));
  vec3 col=mix(canvas*(1.-shade*.17),c,on);
- for(int i=0;i<30;i++){if(float(i)>=flying)break;vec4 o=air[i];float z=o.z;float left_=z*.95;vec2 to=o.xy*vec2(a,1.),at_=to-vec2(0.,1.85*left_-.50*left_*left_),sh_=to+vec2(.006,.010);z=clamp(left_/.34,0.,1.);float r=ball(o.w)*1.12;
+ for(int i=0;i<30;i++){if(float(i)>=flying)break;vec4 o=air[i];float z=o.z;float left_=z*.95;vec2 to=o.xy*vec2(a,1.),at_=to-vec2((fract(sin(o.x*91.7+o.y*47.3)*437.5)-.62)*.34*left_,1.85*left_-.50*left_*left_),sh_=to+vec2(.006,.010);z=clamp(left_/.34,0.,1.);float r=ball(o.w)*1.05,h1=fract(sin(o.x*91.7+o.y*47.3)*437.5);
   float l=length(q-sh_);col*=1.-.30*(1.-z)*(1.-z)*(1.-smoothstep(r*.2,r*1.25,l));
-  vec2 v=(q-at_)/r;v.y*=v.y>0.?1.:.80;v.x*=1.+.10*smoothstep(0.,-1.,v.y);float m=length(v),e=1.5/(r*R.y);if(m<1.+e){float in_=clamp(m,0.,1.);vec3 b=pt(pu+(to-q+v*.045*(1.+in_*in_))/vec2(a,1.)*k);b=mix(b*b*.75+b*.25,vec3(.014,.012,.015),.80*pow(in_,5.));col=mix(col,b*(.80+.35*(1.-in_))+wetlight(v)*1.15,1.-smoothstep(1.-e,1.+e,m));}}                               // a stroke throws a small shadow on the canvas
+  vec2 v=(q-at_)/r;if(dot(v,v)>5.)continue;float sw=(.05+.11*h1)*sin(left_*(17.+14.*h1)+h1*40.);v*=vec2(1.-sw,1.+sw);v.x+=v.y*(h1-.62)*.34;v.y*=v.y>0.?1.:mix(.62,.92,fract(h1*57.31));v.x*=1.+.16*smoothstep(0.,-1.,v.y);v*=1.+(n(v/(length(v)+1e-4)*1.1+h1*31.+left_*2.6)-.5)*.34;float m=length(v),e=1.5/(r*R.y);if(m<1.+e){float in_=clamp(m,0.,1.);vec3 b=pt(pu+(to-q+v*.045*(1.+in_*in_))/vec2(a,1.)*k);b=mix(b*b*.75+b*.25,vec3(.014,.012,.015),.80*pow(in_,5.));col=mix(col,b*(.80+.35*(1.-in_))+wetlight(v)*1.15,1.-smoothstep(1.-e,1.+e,m));}}                               // a stroke throws a small shadow on the canvas
  // the name, in his hand. Units: pixels of the drawing of 1930
  p=(p-vec2(353.,82.))/near+vec2(353.,82.);
  vec2 Z=vec2(366.,170.);
@@ -166,11 +167,12 @@ addEventListener("pointermove",e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHei
 let DROPS=[];const FALL=.95;
 function rain(){const a=cv.width/cv.height,k=a>1?1:.62,R=Math.random,P=[],G=[],nx=a>1?44:22,ny=a>1?25:46;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)G.push([(i+.5)/nx,(j+.5)/ny]);let white=G,i=0;
  const fall=(c,t,w)=>{P.push({x:c[0],y:c[1],t,w});const r=w*k*1.02;white=white.filter(q=>Math.hypot((q[0]-c[0])*a,q[1]-c[1])>r)};
- for(;i<9;i++){let best=null,far=-1;for(let j=0;j<(i?10:1);j++){const c=[R(),R()],m=Math.min(9,...P.map(o=>Math.hypot((o.x-c[0])*a,o.y-c[1])-o.w*k*.7));if(m>far){far=m;best=c}}fall(best,i?1.2+i*.17+R()*.25:.98,.11+.13*R())}
- const many=74;for(i=0;i<many;i++){const q=white.length?white[Math.floor(R()*white.length)]:[R(),R()];fall([q[0]+(R()-.5)/nx,q[1]+(R()-.5)/ny],1.3+3.6*Math.pow((i+R())/many,.78),.035+.085*Math.pow(R(),1.4))}
- const big=[...P];for(i=0;i<36;i++){const o=big[i<20?i%9:9+Math.floor(R()*many)],g=R()*6.283,d=o.w*k*(1.1+R()*1.4)+.02;P.push({x:o.x+Math.cos(g)*d/a,y:o.y+Math.sin(g)*d,t:o.t+.03+R()*.05,w:.006+.024*Math.pow(R(),2),from:o})}
- DROPS=P.sort((p,q)=>p.t-q.t)}
-function pour(t){const L=[],A=[];for(const o of DROPS){const u=t-o.t;if(u>0){const f=o.from?1-Math.exp(-u*9):1;L.push(o.from?mix(o.from.x,o.x,f):o.x,o.from?mix(o.from.y,o.y,f):o.y,u,o.from?-o.w:o.w)}else if(u>-FALL&&!o.from&&A.length<120)A.push(o.x,o.y,-u/FALL,o.w)}gl.uniform1f(U("landed"),L.length/4);gl.uniform1f(U("flying"),A.length/4);if(L.length)gl.uniform4fv(U("blobs"),L);if(A.length)gl.uniform4fv(U("air"),A)}
+ for(;i<9;i++){let best=null,far=-1;for(let j=0;j<(i?10:1);j++){const c=[R(),R()],m=Math.min(9,...P.map(o=>Math.hypot((o.x-c[0])*a,o.y-c[1])-o.w*k*.7));if(m>far){far=m;best=c}}fall(best,i?1.25+i*.15+R()*R()*.7:.98,i?.035+.27*Math.pow(R(),1.5):.25)}
+ const many=74,ph=R()*6.28,gust=t=>t+.17*Math.sin(t*5.2+ph)+.35*Math.pow(R(),4);for(i=0;i<many;i++){const q=white.length?white[Math.floor(R()*white.length)]:[R(),R()];fall([q[0]+(R()-.5)/nx,q[1]+(R()-.5)/ny],gust(1.3+3.5*Math.pow((i+R())/many,.78)),R()<.42?.008+.022*R():.03+.17*Math.pow(R(),2))}
+ const big=[...P].filter(o=>o.w>.045),all=big.reduce((q,o)=>q+o.w,0);for(const o of big){o.g=R()*6.283;o.open=.35+R()*R()*2.8}
+ for(i=0;i<36;i++){let z=R()*all,n=0;while(n<big.length-1&&(z-=big[n].w)>0)n++;const o=big[n],g=o.g+(R()+R()-1)*o.open,e=-Math.log(1-R()*.93),d=o.w*k*(.95+.42*e);P.push({x:o.x+Math.cos(g)*d/a,y:o.y+Math.sin(g)*d,t:o.t+.01+R()*.05,w:Math.max(.0035,(.006+o.w*.20*Math.pow(R(),2.2))/(1+.35*e)),from:o,v:6+R()*8})}
+ for(const o of P)o.f=FALL*(1.22-.9*Math.min(.3,o.w))*(.86+.3*R());DROPS=P.sort((p,q)=>p.t-q.t)}
+function pour(t){const L=[],A=[];for(const o of DROPS){const u=t-o.t;if(u>0){const f=o.from?1-Math.exp(-u*o.v):1;L.push(o.from?mix(o.from.x,o.x,f):o.x,o.from?mix(o.from.y,o.y,f):o.y,u,o.from?-o.w:o.w)}else if(u>-o.f&&!o.from&&A.length<120)A.push(o.x,o.y,-u/o.f,o.w)}gl.uniform1f(U("landed"),L.length/4);gl.uniform1f(U("flying"),A.length/4);if(L.length)gl.uniform4fv(U("blobs"),L);if(A.length)gl.uniform4fv(U("air"),A)}
 let first=1;function start(){const back=first&&sessionStorage.getItem("at"),to=first&&location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1)));sessionStorage.removeItem("at");first=0;
  if(back>.1||to){rain();t0=performance.now()-END*1000;draw(END);btn.classList.add("on");document.body.classList.add("open");document.fonts.ready.then(()=>{fit();const go=()=>scrollTo(0,to?scrollY+to.getBoundingClientRect().top+(to.id.startsWith("chap")?vh()*.06:0):back*innerHeight);let mine=1;for(const k of["wheel","touchstart","keydown","pointerdown"])addEventListener(k,()=>mine=0,{once:true,passive:true});for(const m of[0,80,200,400,700,1100,1700,2600,4000])setTimeout(()=>{if(mine){go();wake()}},m)});return}
  rain();cancelAnimationFrame(raf);btn.classList.remove("on");document.body.classList.remove("open");scrollTo(0,0);t0=performance.now();raf=requestAnimationFrame(run)}
