@@ -2,7 +2,7 @@
 @font-face{font-family:Jost;src:url(Jost.ttf);font-weight:100 900;font-display:swap}
 :root{--ink:#0d0c0c;--paper:#fbfbfa;--edge:clamp(20px,5vw,84px);--bar:0px}
 body{font:400 clamp(1.06rem,.96rem + .42vw,1.36rem)/1.55 Jost,"Century Gothic",sans-serif;color:var(--ink)}
-#c{z-index:0;pointer-events:none}#thread{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none}
+#c{z-index:0;pointer-events:none}#thread,#chrome{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none}
 #story,#story,#fall{position:relative}
 #wall{position:absolute;left:0;right:0}#stage{position:sticky;top:0;height:100vh;overflow:hidden}
 .col{position:absolute;top:0;width:13vw}.col img{position:absolute;top:0;left:0;width:100%;height:auto;will-change:transform}

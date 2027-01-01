@@ -4,9 +4,9 @@
 html,body{margin:0;background:#fbfbfa}#c{position:fixed;inset:0;display:block;width:100vw;height:100vh}
 #again{position:fixed;right:22px;bottom:18px;font:500 15px/1 "Segoe UI",system-ui,sans-serif;color:#14110f;background:#f6f3ecd9;border:0;border-radius:2px;padding:12px 16px;cursor:pointer;opacity:0;transition:opacity .6s;pointer-events:none}
 #again.on{opacity:1;pointer-events:auto}#again:focus-visible{outline:2px solid #14110f;outline-offset:3px}h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-</style><link rel="stylesheet" href="voyage.css?v=01012007"><link rel="stylesheet" href="vie.css?v=01012007"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Engel-Pak (1885-1965), peintre : sa vie suivie par une seule ligne."></head><body><h1>Engel-Pak, d’abord Engel-Rozier</h1><div id="probe" style="position:absolute;top:0;width:0;height:100vh;visibility:hidden"></div><canvas id="c" aria-hidden="true"></canvas><button id="again">Revoir</button>
+</style><link rel="stylesheet" href="voyage.css?v=01012020"><link rel="stylesheet" href="vie.css?v=01012020"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Engel-Pak (1885-1965), peintre : sa vie suivie par une seule ligne."></head><body><h1>Engel-Pak, d’abord Engel-Rozier</h1><div id="probe" style="position:absolute;top:0;width:0;height:100vh;visibility:hidden"></div><canvas id="c" aria-hidden="true"></canvas><button id="again">Revoir</button>
 <nav id="chapters" aria-label="Chapitres"></nav><main id="story"></main>
-<script src="assets.js?v=01012007"></script>
+<script src="assets.js?v=01012020"></script>
 <script>
 const FS=`precision highp float;
 uniform vec2 R;uniform float grow,wE,wR,mv,ratio;uniform float marks,near,zoom,tilt,tm,tw;uniform vec4 blobs[120],air[16];uniform float landed,flying;uniform vec2 light;uniform vec4 bareBox,box;uniform sampler2D bare,paint,tmap,engel,rozier,strokes;
@@ -29,7 +29,7 @@ void drops(vec2 q,float a,out float d,out vec2 g,out float E,out vec2 S){d=-9.;S
   float l=length(v)+1e-4,r=mix(mix(ball(o.w),o.w*big_,1.-exp(-u*1.5)),o.w*big_*(1.-exp(-u*7.)),few)*(1.+.24*exp(-u*3.2)*sin(u*15.))+.018*u*(1.-few*.7);if(l>r*1.9+.16){d=max(d,r-l);continue;}
   float far_=smoothstep(.25,1.,l/max(r,.001)),arm=pow(n(v/l*3.3+f*7.1),3.5)*1.5*exp(-u*.9)*(1.-few);l*=1.+((n(v/l*1.3+f*5.3)-.5)*.50+(n(v/l*3.1+f*3.7)-.5)*.14)*far_*smoothstep(0.,1.2,u);l/=1.+arm*far_;
   float b=r-l,w=clamp(.5+.5*(b-d)/k,0.,1.);d=mix(d,b,w)+k*w*(1.-w);g=mix(g,-v/length(v+1e-5),w);E=mix(E,clamp(r*.8,.004,.062),w);S=mix(S,(c-q)*.86*(1.-smoothstep(.15,2.1,u)),w);}
- d+=.8*pow(clamp((tm-5.4)/1.5,0.,1.),2.6);}
+ d+=.8*pow(clamp((tm-4.3)/3.3,0.,1.),3.);}
 // the light of the drop: a white room with tall windows (the same as in voyage.js)
 vec3 wetlight(vec2 f){f*=min(1.,.985/max(length(f),1e-4));vec3 N=vec3(f,sqrt(max(0.,1.-dot(f,f)))),r=2.*N.z*N-vec3(0.,0.,1.);float F=.035+.965*pow(1.-N.z,5.),win=0.;
  for(int i=0;i<3;i++){float b=float(i)*2.1+.5;vec3 W=vec3(sin(b),-.42,cos(b)),X=vec3(cos(b),0.,-sin(b));float z=dot(r,W);vec2 p=vec2(dot(r,X),r.y+.42)/max(z,.05);win+=step(.05,z)*smoothstep(.34,.18,abs(p.x))*smoothstep(.66,.44,abs(p.y));}
@@ -45,15 +45,15 @@ void main(){
  float W=a>1.?.60:.82;float u=745./(W*R.x);vec2 p=(px-R*.5)*u+vec2(a>1.?343.:360.,76.),way=(p-box.xy)*box.zw;
  seen=marks>=1.?1.:mv>0.&&way.x>0.&&way.x<1.&&way.y>0.&&way.y<1.?texture2D(strokes,way).b:0.;
  float wet=0.;vec2 bend_=vec2(0.);vec3 c,canvas=vec3(0.);vec2 d=vec2(0.),s=vec2(0.);float on=1.,fresh=0.,edge=0.,hair=0.,shade=0.;
- if(grow>=1.8)c=pt(pu);else{                                              // finished: only the light is left to compute
+ {                                              // finished: only the light is left to compute
  // white canvas
  vec2 r1=mat2(.8,.6,-.6,.8)*px;                                          // no weave, no squares: only a fine grain, turned out of the pixel grid
  canvas=vec3(.984,.984,.980)+(n(r1*.62)+n(r1.yx*.31+7.)-1.)*.007;
  {
- float D=1.,E=.06;vec2 G=vec2(0.),S=vec2(0.);if(tm<7.6)drops(q,a,D,G,E,S);S*=1.-smoothstep(5.6,6.9,tm);float rim=pow(1.-clamp(D/E,0.,1.),1.5);wet=1.-.45*smoothstep(5.5,7.5,tm);
- vec2 roll=vec2(n(q*6.+tw*.5),n(q*6.+vec2(4.,-tw*.45)))-.5,flow=(vec2(n(q*3.2+tw*.28),n(q*3.2+vec2(7.,-tw*.24)))-.5)*(.016+.144*pow(max(0.,wet-.55)/.45,2.))*exp(-max(D,0.)*2.);      // the surface rolls, the colours still swim
+ float D=1.,E=.06;vec2 G=vec2(0.),S=vec2(0.);if(tm<8.)drops(q,a,D,G,E,S);S*=1.-smoothstep(5.6,6.9,tm);float rim=pow(1.-clamp(D/E,0.,1.),1.5);wet=1.;float calm_=smoothstep(4.8,10.5,tm);
+ vec2 roll=vec2(n(q*6.+tw*.5),n(q*6.+vec2(4.,-tw*.45)))-.5,flow=(vec2(n(q*3.2+tw*.28),n(q*3.2+vec2(7.,-tw*.24)))-.5)*mix(.16,.030,calm_)*exp(-clamp(D,0.,.8)*2.);      // the surface rolls, the colours still swim
  bend_=-G*rim*.97+roll*.62*wet*(1.-rim);c=pt(pu+(S+flow+G*rim*.06)/vec2(a,1.)*k);
- float clear=mix(smoothstep(-.01,.17,D),1.,min(1.,(1.-wet)/.45));c=mix(vec3(.014,.012,.015)+c*c*.62,c,clear);                                                            // dark ink at the rim, the painting inside it
+ float clear=mix(smoothstep(-.01,.17,D),1.,calm_);c=mix(vec3(.014,.012,.015)+c*c*.62,c,clear);                                                            // dark ink at the rim, the painting inside it
  on=smoothstep(-.0012,.0012,D);shade=exp(-max(-D,0.)*85.)*(1.-on);}}
  // relief: the ridges of the paint, near and wide, and the thick edge of a fresh stroke
  vec2 o1=k/R*1.6,o2=k/R*6.;
@@ -185,4 +185,4 @@ size();Promise.all([load("paint",0,"paint"),load("engel",2,"engel"),load("rozier
  if(matchMedia("(prefers-reduced-motion:reduce)").matches){t0=-1e9;draw(END);btn.classList.add("on");document.body.classList.add("open")}else start();
  btn.onclick=start;document.body.onclick=e=>{if(e.target.closest("a,button"))return;if(!btn.classList.contains("on"))t0=performance.now()-END*1000}});
 let lastW=innerWidth,lastH=innerHeight;addEventListener("resize",()=>{if(innerWidth===lastW&&matchMedia("(pointer:coarse)").matches&&Math.abs(innerHeight-lastH)<160)return;lastW=innerWidth;lastH=innerHeight;size();frame();draw(fixed!==null?+fixed:(performance.now()-t0)/1000)});
-</script><script src="wall.js?v=01012007"></script><script src="lines.js?v=01012007"></script><script src="vie.js?v=01012007"></script><script src="voyage.js?v=01012007"></script><script src="smudge.js?v=01012007"></script></body></html>
+</script><script src="wall.js?v=01012020"></script><script src="lines.js?v=01012020"></script><script src="vie.js?v=01012020"></script><script src="voyage.js?v=01012020"></script><script src="smudge.js?v=01012020"></script></body></html>

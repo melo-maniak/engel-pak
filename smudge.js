@@ -13,7 +13,7 @@ function shoot(W,H,k){const c=document.createElement("canvas"),x=c.getContext("2
    else if(e.tagName==="svg"){for(const p of e.querySelectorAll("path,image")){if(p.closest("defs"))continue;const m=p.getScreenCTM(),f=getComputedStyle(p).fill;if(!m||f.startsWith("url")&&p.tagName==="path")continue;x.save();x.transform(m.a,m.b,m.c,m.d,m.e,m.f);if(p.tagName==="path"){if(f!=="none"){x.fillStyle=f;x.fill(new Path2D(p.getAttribute("d")),"evenodd")}}
      else{const id=(p.getAttribute("clip-path")||"").match(/#([\w-]+)/),q=id&&document.querySelector(`#${id[1]} path`),i=svgPic(p.getAttribute("href"));if(q)x.clip(new Path2D(q.getAttribute("d")));const g=n=>+p.getAttribute(n);if(i)x.drawImage(i,g("x"),g("y"),g("width"),g("height"))}x.restore()}return}}
   for(const n of e.childNodes)if(n.nodeType===1)paint(n,a);else if(n.nodeType===3&&seen)letters(n,cs),x.globalAlpha=a};
- const th=document.getElementById("thread");for(const e of[cv,th,story])paint(e,1);x.globalCompositeOperation="difference";paint(document.getElementById("dates"),1);x.globalCompositeOperation="source-over";paint(sheet,1);paint(sign.firstChild,1);return c}
+ const th=document.getElementById("thread");for(const e of[cv,th,document.getElementById("chrome"),story])paint(e,1);x.globalCompositeOperation="difference";paint(document.getElementById("dates"),1);x.globalCompositeOperation="source-over";paint(sheet,1);paint(sign.firstChild,1);return c}
 const svgPic=h=>[...document.images].find(i=>i.getAttribute("src")===h&&i.naturalWidth);
 function smudger(){const g=sweep.getContext("webgl",{premultipliedAlpha:true,antialias:false});if(!g)return null;
  const head=`precision highp float;varying vec2 u;uniform float A;
