@@ -4,9 +4,9 @@
 html,body{margin:0;background:#fbfbfa}#c{position:fixed;inset:0;display:block;width:100vw;height:100vh}
 #again{position:fixed;right:22px;bottom:18px;font:500 15px/1 "Segoe UI",system-ui,sans-serif;color:#14110f;background:#f6f3ecd9;border:0;border-radius:2px;padding:12px 16px;cursor:pointer;opacity:0;transition:opacity .6s;pointer-events:none}
 #again.on{opacity:1;pointer-events:auto}#again:focus-visible{outline:2px solid #14110f;outline-offset:3px}h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-</style><link rel="stylesheet" href="voyage.css?v=01011750"><link rel="stylesheet" href="vie.css?v=01011750"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Engel-Pak (1885-1965), peintre : sa vie suivie par une seule ligne."></head><body><h1>Engel-Pak, d’abord Engel-Rozier</h1><div id="probe" style="position:absolute;top:0;width:0;height:100vh;visibility:hidden"></div><canvas id="c" aria-hidden="true"></canvas><button id="again">Revoir</button>
+</style><link rel="stylesheet" href="voyage.css?v=01011916"><link rel="stylesheet" href="vie.css?v=01011916"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Engel-Pak (1885-1965), peintre : sa vie suivie par une seule ligne."></head><body><h1>Engel-Pak, d’abord Engel-Rozier</h1><div id="probe" style="position:absolute;top:0;width:0;height:100vh;visibility:hidden"></div><canvas id="c" aria-hidden="true"></canvas><button id="again">Revoir</button>
 <nav id="chapters" aria-label="Chapitres"></nav><main id="story"></main>
-<script src="assets.js?v=01011750"></script>
+<script src="assets.js?v=01011916"></script>
 <script>
 const FS=`precision highp float;
 uniform vec2 R;uniform float grow,wE,wR,mv,ratio;uniform float near,zoom,tilt;uniform vec2 light;uniform vec4 box;uniform sampler2D paint,tmap,engel,rozier,strokes;
@@ -67,7 +67,7 @@ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShade
 const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 v;void main(){gl_Position=vec4(v,0,1);}"));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const at=gl.getAttribLocation(pr,"v");gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
 const U=k=>gl.getUniformLocation(pr,k),load=(k,i,name)=>new Promise(r=>{const m=new Image;m.onload=()=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,m);for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);gl.uniform1i(U(name),i);r()};m.src=EP[k]});
-const probe=document.getElementById("probe"),vh=()=>probe.offsetHeight||innerHeight;
+const probe=document.getElementById("probe"),vh=()=>probe.getBoundingClientRect().height||innerHeight;
 const size=()=>{const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=vh()*d;gl.viewport(0,0,cv.width,cv.height)};
 const c01=x=>Math.max(0,Math.min(1,x)),io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 // the letters on their way: strips of his real ink, drawn into a picture of their own (units: the drawing of 1930)
@@ -120,4 +120,4 @@ size();Promise.all([load("paint",0,"paint"),load("grow",1,"tmap"),load("engel",2
  if(matchMedia("(prefers-reduced-motion:reduce)").matches){t0=-1e9;draw(END);btn.classList.add("on");document.body.classList.add("open")}else start();
  btn.onclick=start;document.body.onclick=e=>{if(e.target.closest("a,button"))return;if(!btn.classList.contains("on"))t0=performance.now()-END*1000}});
 let lastW=innerWidth,lastH=innerHeight;addEventListener("resize",()=>{if(innerWidth===lastW&&matchMedia("(pointer:coarse)").matches&&Math.abs(innerHeight-lastH)<160)return;lastW=innerWidth;lastH=innerHeight;size();frame();draw(fixed!==null?+fixed:(performance.now()-t0)/1000)});
-</script><script src="wall.js?v=01011750"></script><script src="lines.js?v=01011750"></script><script src="vie.js?v=01011750"></script><script src="voyage.js?v=01011750"></script></body></html>
+</script><script src="wall.js?v=01011916"></script><script src="lines.js?v=01011916"></script><script src="vie.js?v=01011916"></script><script src="voyage.js?v=01011916"></script></body></html>

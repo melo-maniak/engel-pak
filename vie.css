@@ -27,10 +27,12 @@ dl{margin:0}dl>div{display:grid;grid-template-columns:7.2rem 1fr;gap:1rem;paddin
 .mots .bricolage{font:800 6.4vw/1.16 bricolage;animation-duration:95s}.mots .abril{font:400 11.5vw/1.08 Abril;animation-duration:80s}.mots .gloock{font:400 4.2vw/1.5 gloock;animation-duration:120s}.mots .bowlby{font:400 15vw/1.1 bowlby;animation-duration:110s}.mots .chonburi{font:400 7.4vw/1.3 chonburi;animation-duration:75s}.mots .yeseva{font:400 9.6vw/1.14 yeseva;animation-duration:90s}
 @media(prefers-reduced-motion:reduce){.mots p{animation:none}}
 .early{padding-bottom:8vh}
+/* lines and fields after Mondrian: each one is drawn when the page reaches it */
+.mond{position:absolute;inset:0;pointer-events:none}.mond~*{position:relative}.mond i{position:absolute;display:block;transition:transform 1s cubic-bezier(.3,.7,.1,1),opacity .6s}.mond .h{transform:scaleX(0);transform-origin:0 50%}.mond .v{transform:scaleY(0);transform-origin:50% 0}.mond .f{opacity:0}.mond .on{transform:none;opacity:1}
 /* places and books: a name very large, the facts beside it */
 .places .entry{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(110px,13vw,230px);align-items:end;margin-top:7vh}.places h2+.entry{margin-top:10vh}.places .huge{font:400 clamp(3.2rem,8.6vw,9rem)/.88 Abril,serif;letter-spacing:-.025em}.entry>div{max-width:30rem;padding-bottom:.25rem;line-height:1.42}.places a{color:inherit;text-underline-offset:.18em}
 /* a chapter opens: the line draws one of his drawings */
-.trait{height:270vh}
+.trait{height:150vh}
 .trait .his{position:absolute;top:13vh;height:76vh;width:auto;aspect-ratio:.8}
 .trait.right .his{right:calc(var(--edge) + 3vw)}.trait.left .his{left:calc(var(--edge) + 3vw)}
 .trait header{position:absolute;top:50%;transform:translateY(-50%);width:min(40vw,620px)}
@@ -78,7 +80,7 @@ footer{margin-top:16vh;font-size:.95rem;line-height:1.5}footer p{max-width:62ch!
  .mots{padding:5vh 0 12vh}.mots .bricolage{font-size:11vw}.mots .abril{font-size:19vw}.mots .gloock{font-size:8vw}.mots .bowlby{font-size:25vw}.mots .chonburi{font-size:13vw}.mots .yeseva{font-size:16vw}
  .seuil{padding-right:0;padding-top:calc(90px + 3vh)}.cover{height:auto;padding-top:19vw}.cover img{position:static;display:block;width:100%}.name{font-size:30vw;left:-.04em;top:0;bottom:0}.name .on{left:auto;right:16px;bottom:.06em}.name>span:first-child{position:absolute;top:0;left:0}.deck{margin-top:5vh!important;padding-right:20px}.life{margin:6vh 20px 0 0;font-size:1.06rem}
  .places .entry{display:block;margin-top:6vh}.places .huge{font-size:17vw}.entry>div{margin-top:.7rem}
- .trait{height:250vh}.trait .his{top:auto;bottom:4vh;height:min(50vh,112vw)}.trait.right .his,.trait.left .his{right:auto;left:53%;transform:translateX(-50%)}
+ .trait{height:145vh}.trait .his{top:auto;bottom:4vh;height:min(50vh,112vw)}.trait.right .his,.trait.left .his{right:auto;left:53%;transform:translateX(-50%)}
  .trait header,.trait.right header,.trait.left header{top:44px;left:36px;right:16px;width:auto;transform:none}.trait h2{font-size:clamp(2.3rem,11vw,3.3rem)}.trait .when{margin:.5em 0 .8em}.trait header p{font-size:1rem;line-height:1.42}
  #story .metro .text,.go{left:calc(36px + var(--bar))}.metro .text{right:18px;top:6vh;max-width:none}.train{gap:14px;bottom:18vh;padding-left:36px}.train .work img{height:42vh}.go{bottom:8vh}
  .hang{padding:9vh 20px 9vh 40px}.hang .row{display:block}.hang .row+.row,.hang .row>div+div{margin-top:10vh}.hang .row>div{justify-content:flex-start!important;gap:16px}.hang .n1 .work{width:86%}.hang .row>div:last-child.n1{justify-content:flex-end!important}
