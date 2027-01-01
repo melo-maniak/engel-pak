@@ -52,6 +52,7 @@ dl{margin:0}dl>div{display:grid;grid-template-columns:7.2rem 1fr;gap:1rem;paddin
 .palette{height:115vh}.board{position:absolute;left:calc(var(--edge) - 1vw);top:50%;height:min(88vh,48vw);aspect-ratio:1;transform:translateY(-50%);overflow:visible}.wheel{transform-origin:500px 500px;transition:transform 1.5s cubic-bezier(.45,.05,.15,1)}
 .dab{cursor:pointer;outline:none;transition:transform .9s cubic-bezier(.3,.9,.3,1)}.dab.front{transform:scale(1.17)}.dab:hover{transform:scale(1.08)}.dab.front:hover{transform:scale(1.17)}.dab:focus-visible{transform:scale(1.2)}
 .shown{position:absolute;right:calc(var(--edge) + 1vw);top:50%;width:36vw;height:80vh;transform:translateY(-50%)}.shown .work{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;opacity:0;visibility:hidden;transform:translateX(-3vw) scale(.94);transition:opacity .6s,transform 1s cubic-bezier(.2,.8,.2,1),visibility 0s .6s}.shown .work.on{opacity:1;visibility:visible;transform:none;transition:opacity .8s .5s,transform 1.1s .45s cubic-bezier(.2,.8,.2,1)}.shown img{height:72vh;width:auto;max-width:100%;object-fit:contain}
+.col img,.his,.window{cursor:pointer}
 .seismo{height:230vh}.seismo .says{position:absolute;left:var(--edge);top:17vh;max-width:min(66vw,56rem)}.seismo .says blockquote{font-size:clamp(1.6rem,3.2vw,3.3rem);line-height:1.18}
 /* these reach under the banner, to the edge of the screen */
 .lids .stage,.metro .stage,.band{margin-left:calc(-1*var(--bar))}#story .metro .text,.go{left:calc(var(--edge) + var(--bar))}
@@ -59,7 +60,7 @@ dl{margin:0}dl>div{display:grid;grid-template-columns:7.2rem 1fr;gap:1rem;paddin
 .lids{height:260vh;color:#ffe9c9}.lids canvas{position:absolute;inset:0;width:100%;height:100%}.lids .says{position:absolute;left:50%;transform:translateX(-50%);bottom:11vh;width:min(86vw,46rem);text-align:center}.lids .says figcaption{margin-inline:auto}
 .points3 .two>div{gap:7vh}.points3 .two>div .work{width:min(70%,40vh)}
 /* VI: light */
-.night{padding:12vh 0 10vh}.night>div{min-height:92vh;display:flex;justify-content:center;align-items:center;gap:clamp(90px,11vw,190px)}.night .work img{height:min(70vh,46vw);width:auto}.night .solo{margin:15vh 0 17vh}.night .solo .work img{height:80vh}.night .work span{color:#f3efe4}
+.night{padding:34vh 0 30vh}.night>div{min-height:92vh;display:flex;justify-content:center;align-items:center;gap:clamp(90px,11vw,190px)}.night .work img{height:min(70vh,46vw);width:auto}.night .solo{margin:10vh 0 12vh}.night .solo .work img{height:80vh}.night .work span{color:#f3efe4}
 .glass{height:300vh;color:#f3efe4}.window{position:absolute;left:50%;top:50%;height:80vh;aspect-ratio:.6627;transform:translate(-50%,-50%)}.window img{position:absolute;inset:0;width:100%;height:100%}.window .pane{filter:brightness(.42) saturate(.8)}.window .lit{filter:brightness(1.22) saturate(1.2)}.window .halo{inset:-62.5% -94%;width:288%;height:225%;max-width:none;-webkit-mask-image:radial-gradient(closest-side,#000 55%,#0000);mask-image:radial-gradient(closest-side,#000 55%,#0000)}
 .glass .says{position:absolute;left:var(--edge);bottom:9vh;width:min(25vw,25rem)}
 .last{display:grid;justify-items:center;gap:5vh;padding-top:24vh}.last>p,.last .says{max-width:36rem;width:100%}.last .says blockquote{font-size:clamp(1.9rem,3.8vw,3.9rem);line-height:1.1}
@@ -86,7 +87,7 @@ footer{margin-top:16vh;font-size:.95rem;line-height:1.5}footer p{max-width:62ch!
  #story .metro .text,.go{left:calc(36px + var(--bar))}.metro .text{right:18px;top:6vh;max-width:none}.train{gap:14px;bottom:18vh;padding-left:36px}.train .work img{height:42vh}.go{bottom:8vh}
  .hang{padding:9vh 20px 9vh 40px}.hang .row{display:block}.hang .row+.row,.hang .row>div+div{margin-top:10vh}.hang .row>div{justify-content:flex-start!important;gap:16px}.hang .n1 .work{width:86%}.hang .row>div:last-child.n1{justify-content:flex-end!important}
  .board{left:50%;top:5vh;height:auto;width:84vw;transform:translateX(-50%)}.shown{top:auto;bottom:4vh;right:0;left:0;width:auto;height:44vh;transform:none}.shown img{height:38vh}.seismo .says{top:90px;left:36px;right:18px;max-width:none}
- .night{padding:10vh 0}.night>div{min-height:0;padding:0 14px 12vh 26px;gap:12px}.night .work img{width:100%;height:auto}.night .solo{margin:0}.night .solo .work img{height:auto;width:100%}.night .solo .work{width:92%}
+ .night{padding:32vh 0 22vh}.night>div{min-height:0;padding:0 14px 12vh 26px;gap:12px}.night .work img{width:100%;height:auto}.night .solo{margin:0}.night .solo .work img{height:auto;width:100%}.night .solo .work{width:92%}
  .window{top:40%;height:56vh}.glass .says{left:30px;right:18px;width:auto;bottom:5vh}
  .all{padding-left:0;padding-right:0}.all>h2,.all>p,.all>h3{margin-left:40px}.last{justify-items:start}.band .work img{height:21vh}.places h2,.contact h2{font-size:clamp(2.3rem,11vw,3.3rem)}
 }

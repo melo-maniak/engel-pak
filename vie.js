@@ -96,11 +96,7 @@ function layLife(){const B=BAR(),W=innerWidth-B,H=vh(),narrow=innerWidth<760,edg
   else if(s.k==="seismo"){const m=narrow?edge:W*.87,y=H*.62;curve(P,x,0,m,y);add({into:1});s.rail=[m,y];x=narrow?edge:W/2;segs.push({s,box,P:curve([],m,y,x,H),from:.8})}
   else if(s.k==="mots"){const o=s.el.getBoundingClientRect().top,q=s.el.querySelectorAll("p"),a=q[0].getBoundingClientRect().top-o,b=q[q.length-1].getBoundingClientRect().bottom-o;curve(P,x,0,x,a+4);add();x=narrow?edge:W/2;segs.push({s,box,P:curve([],x,b-6,x,s.h)})}      // the line runs into the words and comes out below them
   else if(s.k==="glass"){curve(P,x,0,W/2,H*.09);add({into:1});x=W/2}
-  else if(s.k==="night"&&!narrow){const m=W/2,o=s.el.getBoundingClientRect(),q=s.el.querySelector(".solo .work").getBoundingClientRect(),y0=q.top-o.top-H*.205,y1=q.bottom-o.top+H*.2,out_=q.width/2+W*.055;curve(P,x,0,m,H*.1);curve(P,m,H*.1,m,y0);add();
-   // the line opens into two around the painting that hangs alone, wanders down both sides in waves and closes again below it
-   for(const d of[-1,1]){const Q=[];for(let y=y0;y<=y1;y+=4){const u=(y-y0)/(y1-y0),e=smooth(c01((y-y0)/(H*.25)))*smooth(c01((y1-y)/(H*.25)));Q.push([m+d*e*(out_+Math.sin(u*Math.PI*6+(d>0?0:.7))*W*.016),y])}Q.push([m,y1]);segs.push({s,box,P:Q})}
-   segs.push({s,box,P:curve([],m,y1,m,bh)});x=m}
-  else if(s.k==="night"){const m=narrow?edge*.6:W/2;curve(P,x,0,m,Math.min(bh*.4,H*.4));curve(P,m,Math.min(bh*.4,H*.4),m,bh);add();x=m}
+  else if(s.k==="night"){const m=narrow?W/2:W/2,q=s.relief=relief(s.el,W,s.h,H,narrow);curve(P,x,0,m,q.y0);add();segs.push({s,box,P:curve([],m,q.y1,m,bh),relief:1});x=m}      // here the line opens into height lines and closes again at the end
   else x=out});mondrian()}
 // Lines and small fields of colour after Mondrian, measured from what really hangs there, so they never cross a text or a painting.
 const RED="#d2321e",BLUE="#1d479c",YEL="#eed559",INK="#0d0c0c";
@@ -117,6 +113,21 @@ function mondrian(){const H=vh(),narrow=innerWidth<760,t=narrow?5:8;
   r.forEach((e,i)=>{const top=i?(r[i-1].b+e.t)/2:e.t-H*.045,bot=i<r.length-1?(e.b+r[i+1].t)/2:e.b+H*.045;h(top,0,W,i%2?t:t*.6);if(i===r.length-1)h(bot);if(narrow)return;const x=e.x+34;if(mid-x>70&&i){field(x,top,mid,bot,cols[i]);v(x,top,bot,i%2?t*.6:t)}})});
  const c=document.getElementById("contact");
  make(c,({h,v,field,W,h_,H})=>{if(narrow){const y=H*.06;h(y);field(W*.7,0,W,y,YEL);v(W*.7,0,y);return}const m=W/2,y=h_*.5,x=W*.78,z=h_*.74;field(x,0,W,y,YEL);field(m,z,W*.63,h_,RED);field(x,z,W,h_,BLUE);h(y,m,W);v(x,0,h_);h(z,m,W,t*.6);v(W*.63,z,h_,t*.6);v(m,y-t/2,h_)})}
+// Height lines, like on a map: the yellow line spreads into them. The land rises with the distance from the paintings, so the lines run around each one and never over it.
+function relief(el,W,h,H,narrow){const o=el.getBoundingClientRect(),R=[...el.querySelectorAll(".work")].map(e=>{const r=e.getBoundingClientRect();return[(r.left+r.right)/2-o.left,(r.top+r.bottom)/2-o.top,r.width/2,r.height/2]}),G=narrow?6:9,gap=narrow?15:25,free=narrow?13:30,A=H*.13,Z=h-H*.13,
+  hash=(a,b)=>{const q=Math.sin(a*127.1+b*311.7)*43758.5453;return q-Math.floor(q)},vn=(x,y)=>{const a=Math.floor(x),b=Math.floor(y),u=smooth(x-a),v=smooth(y-b);return mix(mix(hash(a,b),hash(a+1,b),u),mix(hash(a,b+1),hash(a+1,b+1),u),v)},
+  z=narrow?140:215,land=(x,y)=>{const n=(vn(x/z+3.3,y/z)-.5)*1.5+(vn(x/z*2.3+9,y/z*2.3)-.5)*.5;let d=1e9;const add=q=>{const k=40,w=c01(.5+.5*(q-d)/k);d=mix(q,d,w)-k*w*(1-w)};for(const[a,b,c,e]of R){if(Math.abs(y-b)>e+500)continue;const u=Math.abs(x-a)-c,v=Math.abs(y-b)-e;add(Math.hypot(Math.max(u,0),Math.max(v,0))+Math.min(Math.max(u,v),0))}
+   add(Math.min(y-A,Z-y)+n*26);return d+n*(narrow?70:165)*smooth(c01((d-free*.6)/(narrow?60:120)))},
+  ox=-66,nx=Math.ceil((W-ox)/G)+1,ny=Math.ceil((Z-A)/G)+2,F=[];for(let j=0;j<=ny;j++){const row=new Float32Array(nx+1);for(let i=0;i<=nx;i++)row[i]=land(ox+i*G,A+(j-1)*G);F.push(row)}
+ // the lines themselves, in strips of the page, so only the visible ones are drawn
+ const T=[],step=420;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=F[j][i],b=F[j][i+1],c=F[j+1][i+1],d=F[j+1][i],lo=Math.min(a,b,c,d),hi=Math.max(a,b,c,d);for(let n=Math.max(0,Math.ceil((lo-free)/gap));free+n*gap<hi;n++){const L=free+n*gap,X=ox+i*G,Y=A+(j-1)*G,p=[];
+   if(a<L!==b<L)p.push([X+G*(L-a)/(b-a),Y]);if(b<L!==c<L)p.push([X+G,Y+G*(L-b)/(c-b)]);if(d<L!==c<L)p.push([X+G*(L-d)/(c-d),Y+G]);if(a<L!==d<L)p.push([X,Y+G*(L-a)/(d-a)]);const t=T[Math.floor(Y/step)+1]??=new Path2D;for(let q=0;q+1<p.length;q+=2){t.moveTo(p[q][0],p[q][1]);t.lineTo(p[q+1][0],p[q+1][1])}}}
+ // where the single line meets the first and the last height line, in the middle of the page
+ const m=W/2;let y0=A,y1=Z;while(y0<A+H&&land(m,y0)<free)y0+=1;while(y1>Z-H&&land(m,y1)<free)y1-=1;return{T,step,y0,y1,m,line:narrow?1.15:1.5}}
+function spread(s,H,W,x){const q=s.relief,e=s.el;if(!q)return;if(H*HEAD-s.top<q.y0&&!e.flood)return;const n=performance.now(),to=H*1.15-s.top;e.flood??=q.y0;if(e.flood<-s.top-H*.4)e.flood=-s.top-H*.4;e.flood=calm.matches?Math.max(e.flood,to):Math.max(e.flood,Math.min(to,e.flood+Math.min(50,n-(e.last||n))*H*.0016));e.last=n;if(e.flood<to-1)wake();
+ // it spreads from the end of the line, downwards and to both sides
+ x.save();x.translate(0,s.top);x.beginPath();const f=e.flood-q.y0,w=W*.5+90,g=Math.max(0,f-w/1.5);x.moveTo(q.m,q.y0-3);x.lineTo(q.m-Math.min(w,f*1.5),q.y0-H*.1);if(g>0){x.lineTo(q.m-w,q.y0-H*.1);x.lineTo(q.m-w,q.y0+g)}x.quadraticCurveTo(q.m-Math.min(w,f*1.5)*.6,q.y0+f,q.m,q.y0+f);x.quadraticCurveTo(q.m+Math.min(w,f*1.5)*.6,q.y0+f,q.m+Math.min(w,f*1.5),q.y0+g);x.lineTo(q.m+Math.min(w,f*1.5),q.y0-H*.1);x.closePath();x.clip();x.strokeStyle="#ffd95a";x.lineWidth=q.line;x.lineCap="round";
+ for(let i=0;i<q.T.length;i++){const a=(i-1)*q.step+s.top;if(q.T[i]&&a<H*1.35&&a+q.step>-H*.35)x.stroke(q.T[i])}x.restore()}
 const lum=c=>(c[0]*.3+c[1]*.6+c[2]*.1);let shake=0,oldY=0,ink=[13,12,12];
 function life(){const B=BAR(),H=vh(),W=innerWidth-B,c=th(),d=Math.min(devicePixelRatio||1,2),x=c.getContext("2d"),Y=scrollY/H,root=document.documentElement.style;M=Math.round(H*.3),tall=H+2*M;if(c.width!==(innerWidth*d|0)||c.height!==(tall*d|0)){c.width=innerWidth*d;c.height=tall*d;c.style.height=tall+"px"}
  const still=Y<FREE||scenes.some(s=>{if(!s.stage)return false;const r=s.el.getBoundingClientRect();return r.top<=0&&r.bottom>=H}),top0=still?-M:Math.max(0,Math.min(scrollY-M,document.documentElement.scrollHeight-tall)),off=still?M:scrollY-top0;if(c.still!==still){c.still=still;c.style.position=still?"fixed":"absolute"}c.style.top=top0+"px";
@@ -131,14 +142,14 @@ function life(){const B=BAR(),H=vh(),W=innerWidth-B,c=th(),d=Math.min(devicePixe
  // the line runs out of the splash. Until the paper moves (FREE) it only reaches the edge of this first part, so its pieces always meet
  const from=.44+LYING()*1.05/H,head=Y<FREE?mix(from,.6,smooth(span(Y,HIT+.3,FREE))):mix(.6,HEAD,smooth(span(Y,FREE,FREE+.6))),keep=smooth(span(Y,FREE,FREE+.5));
  segs.forEach((g,i)=>{if(!g.s.near||g.s.fall&&(hit<.3&&Y<FREE||Y<HIT+.3||Y>FREE+1.2)){g.at=g.s.near?1e9:g.s.top>0?-1:1e9;return}
-  const top=g.s.fall&&Y<FREE?-FREE*H:g.box.getBoundingClientRect().top,a=g.P[0],z=g.P[g.P.length-1];let at=H*head-top;if(g.from){const k=g.ink?c01(((g.s.el.ink||0)-.9)/.1):c01((g.s.m-g.from)/(1-g.from));if(!g.ink||at<z[1])at=k?Math.min(at,mix(a[1],z[1],k)):-1}
+  const top=g.s.fall&&Y<FREE?-FREE*H:g.box.getBoundingClientRect().top,a=g.P[0],z=g.P[g.P.length-1];let at=H*head-top;if(g.relief&&(g.s.el.flood||0)<a[1])at=-1;if(g.from){const k=g.ink?c01(((g.s.el.ink||0)-.9)/.1):c01((g.s.m-g.from)/(1-g.from));if(!g.ink||at<z[1])at=k?Math.min(at,mix(a[1],z[1],k)):-1}
   g.far=Math.max(g.far??-1e9,at);g.at=at+(g.far-at)*keep;if(g.at<=a[1])return;const light=g.s.k==="night"||g.s.k==="glass";g.c=light?"#ffd95a":css;g.top=top;stroke(x,g.P,g.at,top,g.c,base);});
  document.querySelectorAll(".mond i:not(.on)").forEach(e=>{const r=e.getBoundingClientRect();if(r.top<H*.82&&r.bottom>-H){e.classList.add("on");const el=e.parentNode.parentNode;(el.seen??=new Set).add(e.n)}});
  if(shake>.4)wake()}
 
 const ACT={
  // once the line touches it, the drawing fills by itself from there, in a good second, and stays
- trait(s,H){const e=s.el;if(H*HEAD-s.stage.getBoundingClientRect().top>=s.iy)e.start??=performance.now();if(!e.start)return drawn(s.c,s.o,0,[0,0,0]);const t=c01((performance.now()-e.start)/(calm.matches?1:1600));e.ink=1-Math.pow(1-t,1.7);drawn(s.c,s.o,t>=1?1:Math.max(.002,e.ink),ink.map(v=>v/255));if(t<1)wake()},
+ trait(s,H){const e=s.el;if(sweeping!==1&&H*HEAD-s.stage.getBoundingClientRect().top>=s.iy)e.start??=performance.now();if(!e.start)return drawn(s.c,s.o,0,[0,0,0]);const t=c01((performance.now()-e.start)/(calm.matches?1:1600));e.ink=1-Math.pow(1-t,1.7);drawn(s.c,s.o,t>=1?1:Math.max(.002,e.ink),ink.map(v=>v/255));if(t<1)wake()},
  // the faces pass while the page moves on; who wants to see them all pulls them, or uses the arrows
  metro(s,H){const t=s.el.querySelector(".train");if(!t.own)t.scrollLeft=(t.scrollWidth-t.clientWidth)*smooth(c01((H*.55-s.top)/(H*1.35)))},
  seismo(s,H,W,x,css){rail(s,H,W,x,css,(u,k)=>{const a=(4+shake*2.6)*Math.pow(Math.max(0,Math.sin(k*3.14159)),1.4);return(Math.sin(u*.11+oldY*.05)*.5+Math.sin(u*.27+oldY*.11)*.35+Math.sin(u*.53+oldY*.2)*.3)*a*(1+1.4*Math.max(0,Math.sin(u*.017+oldY*.008)))})},
@@ -148,7 +159,7 @@ const ACT={
  palette(s,H){if(s.top<H*.9&&s.bot>H*.1)turnPalette()},
  lids(s,H){const W=innerWidth;const c=s.el.querySelector("canvas"),x=c.getContext("2d"),z=Math.min(1,1100/Math.max(W,H)),w=Math.round(W*z),h=Math.round(H*z),t=performance.now()/1000;if(c.width!==w||c.height!==h){c.width=w;c.height=h}x.globalCompositeOperation="source-over";x.globalAlpha=1;x.fillStyle="#0c0c10";x.fillRect(0,0,w,h);
   const R=Math.min(w,h),S=sun();[[0,-.20],[-.17,.07],[.17,.12]].forEach(([a,b],i)=>{const e=smooth(c01(s.p*5-.3-i*.5)),r=R*(.105+.006*Math.sin(t*1.9+i));if(!e)return;const X=w/2+(a+Math.sin(t*1.3+i*2.1)*.035+Math.sin(s.p*14+i)*.05)*R,Y=h*.40+(b+Math.cos(t*1.7+i*1.7)*.035+Math.cos(s.p*11+i*2)*.05)*R,q=x.createRadialGradient(X,Y,r*.6,X,Y,r*3);q.addColorStop(0,"rgba(255,120,20,.42)");q.addColorStop(.3,"rgba(230,60,10,.13)");q.addColorStop(1,"rgba(200,30,0,0)");x.globalAlpha=e;x.globalCompositeOperation="lighter";x.fillStyle=q;x.fillRect(X-r*3,Y-r*3,r*6,r*6);x.globalCompositeOperation="source-over";if(S){x.save();x.translate(X,Y);x.rotate(i*2.1+t*.05);x.drawImage(S,-r*1.25,-r*1.25,r*2.5,r*2.5);x.restore()}});x.globalAlpha=1;if(s.top<H&&s.bot>0&&!matchMedia("(prefers-reduced-motion:reduce)").matches)wake()},
- night(s,H){s.el.querySelectorAll(".work").forEach(b=>{const r=b.getBoundingClientRect(),k=c01(1-Math.abs(r.top+r.height/2-H*.5)/(H*.75));b.lit=Math.max(b.lit||0,.12+.88*smooth(c01(k*1.7)));b.style.opacity=b.lit.toFixed(3)})},
+ night(s,H,W,x){spread(s,H,W,x);s.el.querySelectorAll(".work").forEach(b=>{const r=b.getBoundingClientRect(),k=c01(1-Math.abs(r.top+r.height/2-H*.5)/(H*.75));b.lit=Math.max(b.lit||0,.12+.88*smooth(c01(k*1.7)));b.firstChild.style.filter=b.lit>.995?"":`brightness(${b.lit.toFixed(3)})`})},
  glass(s,H){const q=smooth(c01(s.m*1.25)),e=s.el,m=`radial-gradient(ellipse ${(18+150*q).toFixed(1)}% ${(12+125*q).toFixed(1)}% at 50% ${(108-66*q).toFixed(1)}%,#000 ${(20+45*q).toFixed(0)}%,#0000 100%)`,l=e.querySelector(".lit").style;l.maskImage=l.webkitMaskImage=m;e.querySelector(".pane").style.opacity=(.2+.5*q).toFixed(3);e.querySelector(".halo").style.opacity=(q*q*.9*smooth(c01((s.bot/H-.45)/.45))).toFixed(3)}};
 // one sun for the three points: a round piece of his own paint (58_DSCF4113, made in build_pictures.py)
 const sunny=new Image;sunny.src="img/sun.webp";const sun=()=>sunny.complete&&sunny.naturalWidth?sunny:null;
@@ -174,5 +185,13 @@ function wake_(){if(!document.hidden)wake()}
 // ---------------------------------------------------------------- one painting, large: it can be turned, as he let his friends do
 document.body.insertAdjacentHTML("beforeend",'<dialog id="large"><img alt=""><p></p><div><button class="round">Tourner</button><button class="shut">Fermer</button></div></dialog>');
 const large=document.getElementById("large");let turned=0;const setTurn=()=>{const m=large.querySelector("img"),q=turned%2,r=m.naturalWidth/m.naturalHeight||.75,W=innerWidth*.92,Hh=innerHeight*.78,w=q?Math.min(W/ (1/r),Hh)*1:Math.min(W,Hh*r);const width=q?Math.min(Hh,W*r):w;m.style.width=width+"px";m.style.transform=`translate(-50%,-50%) rotate(${turned*90}deg)`};
-document.addEventListener("click",e=>{const b=e.target.closest(".work");if(!b)return;const n=b.dataset.n,m=large.querySelector("img");turned=0;m.onload=setTurn;m.src=b.querySelector("img").currentSrc||b.querySelector("img").src;large.querySelector("p").textContent=INFO[n]||b.querySelector("span")?.textContent||year(n)||"";if(!large.open)large.showModal();setTurn()});
+// any painting, anywhere on the page: a small one shows at once, the sharp one follows
+function openWork(n,src,say){const m=large.querySelector("img");turned=0;m.onload=setTurn;m.src=src;if(n){const g=new Image;g.onload=()=>{if(large.dataset.n===n)m.src=g.src};g.src=`grand/${n}.jpg`}large.dataset.n=n||"";large.querySelector("p").textContent=(n&&INFO[n])||say||year(n||"")||"";if(!large.open)large.showModal();setTurn()}
+const DRAWN={masques:"DR_DSCF4187",beton:"DR_DSCF4148",reve:"30_D6632874b",bic:"48_DSCF1509",signe:"57_D6632841b",croix:"63_DSCF4126"};
+document.addEventListener("click",e=>{const t=e.target,b=t.closest(".work");if(b){const i=b.querySelector("img");return openWork(b.dataset.n,i.currentSrc||i.src,b.querySelector("span")?.textContent)}
+ const c=t.closest(".col img");if(c){const n=c.getAttribute("src").replace(/^wall\/|\.jpg$/g,"");return openWork(n,c.src)}
+ if(t.closest(".window"))return openWork("p17_77","img/p17_77.jpg","Vitrail, 1965");const h=t.closest(".his");if(h){const n=DRAWN[h.closest(".trait").dataset.line];return openWork(n,`wall/${n}.jpg`)}
+ // the painting of the opening: once the name stands there
+ if(scrollY<innerHeight*.6&&document.body.classList.contains("open")&&skippedAt+500<performance.now()&&!t.closest("nav,button,a,dialog"))openWork("",EP.paint)});
+let skippedAt=0;new MutationObserver(()=>{if(document.body.classList.contains("open")&&!skippedAt)skippedAt=performance.now()}).observe(document.body,{attributes:true,attributeFilter:["class"]});
 large.querySelector(".round").onclick=()=>{turned++;setTurn()};large.querySelector(".shut").onclick=()=>large.close();large.onclick=e=>{if(e.target===large)large.close()};addEventListener("resize",()=>large.open&&setTurn());
