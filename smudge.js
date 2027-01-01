@@ -1,6 +1,6 @@
 // The way to another place: a wide brush drags the page itself to the left, letters, pictures and all, in the colours that stand there;
 // a second stroke comes back and brings the new page. Uses c01, mix, smooth, wake from index.html and voyage.js.
-const sweep=document.createElement("canvas");sweep.id="sweep";document.body.append(sweep);let sweeping=0,SW=null;const daub=new Image;daub.src="ui/stroke.webp?v=01012038";
+const sweep=document.createElement("canvas");sweep.id="sweep";document.body.append(sweep);let sweeping=0,SW=null;const daub=new Image;daub.src="ui/stroke.webp?v=01012057";
 // a picture of what is on the screen now: paper, paintings, lines and letters, drawn again into a canvas
 function shoot(W,H,k){const c=document.createElement("canvas"),x=c.getContext("2d");c.width=W*k;c.height=H*k;x.setTransform(k,0,0,k,0,0);x.fillStyle=getComputedStyle(document.documentElement).backgroundColor;x.fillRect(0,0,W,H);
  const out=r=>r.right<=0||r.left>=W||r.bottom<=0||r.top>=H||!r.width||!r.height,word=document.createRange();
