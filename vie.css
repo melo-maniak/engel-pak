@@ -112,3 +112,4 @@ footer{margin-top:16vh;font-size:.95rem;line-height:1.5}footer p{max-width:62ch}
 .dream.free .work span{display:none}   /* the year is shown when the painting is opened */
 
 .contact footer p{max-width:min(62ch,calc(50vw - var(--edge) - 64px));margin-top:.9em}.contact{padding-top:max(104px,15vh);padding-bottom:max(30px,6vh)}.contact footer{margin-top:clamp(40px,9vh,120px)}.contact h2{font-size:clamp(2.6rem,min(6vw,11vh),6.4rem)}@media(max-width:760px){.contact footer p{max-width:none}.contact{padding-top:12vh}}
+@media(min-width:761px){.contact>*:not(.mond){max-width:calc(50vw - var(--edge) - 40px)}}   /* the words stay in their half, so the paintings beside them can be touched */
