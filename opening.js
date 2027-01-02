@@ -1,5 +1,5 @@
 const FS=`precision highp float;
-uniform vec2 R;uniform float grow,wE,wR,mv,ratio;uniform float marks,near,zoom,tilt,tm,tw;uniform sampler2D daub;uniform vec2 light;uniform vec4 bareBox,box;uniform sampler2D bare,paint,tmap,engel,rozier,strokes;
+uniform vec2 R;uniform float grow,wE,wR,mv,ratio;uniform float marks,near,zoom,tilt,tm,tw;uniform sampler2D daub;uniform float lit;uniform vec2 light;uniform vec4 bareBox,box;uniform sampler2D bare,paint,tmap,engel,rozier,strokes;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float word(sampler2D s,vec2 p,vec2 o,vec2 z,float w){vec2 u=(p-o)/z;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return 0.;vec4 c=texture2D(s,u);
@@ -39,7 +39,7 @@ void main(){
  vec2 o1=k/R*1.6,o2=k/R*6.;
  vec2 b1=vec2(lum(pu+vec2(o1.x,0.))-lum(pu-vec2(o1.x,0.)),lum(pu+vec2(0.,o1.y))-lum(pu-vec2(0.,o1.y)));
  vec2 b2=vec2(lum(pu+vec2(o2.x,0.))-lum(pu-vec2(o2.x,0.)),lum(pu+vec2(0.,o2.y))-lum(pu-vec2(0.,o2.y)));
- vec2 slope=mix(b1*1.5+b2*.55,wetb*1.25,raw);slope/=1.+length(slope)*1.6;slope+=-d*edge*.9-s*hair*fresh*1.1;
+ vec2 slope=mix(b1*1.5+b2*.55,wetb*1.25,raw*(1.-lit));slope*=1.-raw*lit;slope/=1.+length(slope)*1.6;slope+=-d*edge*.9-s*hair*fresh*1.1;
  vec2 L=light-uv;L.x*=a;vec3 l3=normalize(vec3(L*1.1,.62)),N3=normalize(vec3(-slope,1.)),h3=normalize(l3+vec3(0.,0.,1.));
  float dif=dot(N3,l3)-l3.z,spec=pow(max(dot(N3,h3),0.),42.)-pow(h3.z,42.);
  dif=dif>0.?dif*.55:dif*.42;c*=1.+dif;c+=vec3(1.,.97,.9)*max(spec,0.)*.20;
@@ -145,24 +145,24 @@ function letters(t){T=[];const open=(t-12.8)/2.7;
  gl.disable(gl.BLEND);gl.disableVertexAttribArray(a);gl.disableVertexAttribArray(b);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);gl.uniform4fv(U("box"),box)}
 // seconds: painting 0-5, ENGEL 5.2-7.4, ROZIER 7.5-9.5, silence, two brushes, from the last R and from the O, cover E i Z, meet and rise into the painting 10.1-12.4, the last R comes closer 11.5-13, ROR opens to PAK 12.8-15.5, the bar of the A 15.2-16
 const trip={near:1,zoom:1,tilt:0};
-let t0=0,raf=0,lx=.22,ly=.12,mx=.22,my=.12,moving=0;const END=17.2,fixed=new URLSearchParams(location.search).get("t");
-function draw(t){gl.uniform1f(U("tm"),t);gl.uniform1f(U("tw"),fixed!==null?t:Math.max(t,(performance.now()-t0)/1000%5000));if(t<8)pour(t);t=Math.max(0,t-1);for(const k in trip)gl.uniform1f(U(k),trip[k]);gl.uniform2f(U("light"),lx,ly);lx+=(mx-lx)*.07;ly+=(my-ly)*.07;const g=c01(t/5);if(t>10&&trip.near<=1)letters(t);gl.uniform1f(U("marks"),t>12.7||cv.width<cv.height?1:0);gl.uniform4fv(U("bareBox"),EP.bareBox);gl.uniform2f(U("R"),cv.width,cv.height);gl.uniform1f(U("ratio"),EP.ratio);gl.uniform1f(U("grow"),g<1?.05+g*.62+.33*g*g:Math.min(1.8,1+(t-5)*.256));gl.uniform1f(U("wE"),c01((t-5.2)/2.2));gl.uniform1f(U("wR"),c01((t-7.5)/2));gl.uniform1f(U("mv"),t>10?1:0);gl.drawArrays(gl.TRIANGLES,0,3)}
+let t0=0,raf=0,lx=.22,ly=.12,mx=.22,my=.12,moving=0;let END=17.2,LATE=0;const fixed=new URLSearchParams(location.search).get("t");
+function draw(t){const T_=t;t-=LATE;gl.uniform1f(U("tm"),t);gl.uniform1f(U("tw"),fixed!==null?t:Math.max(t,(performance.now()-t0)/1000%5000));if(t<8)pour(T_);t=Math.max(0,t-1);for(const k in trip)gl.uniform1f(U(k),trip[k]);gl.uniform2f(U("light"),lx,ly);lx+=(mx-lx)*.07;ly+=(my-ly)*.07;const g=c01(t/5);if(t>10&&trip.near<=1)letters(t);gl.uniform1f(U("marks"),t>12.7||cv.width<cv.height?1:0);gl.uniform4fv(U("bareBox"),EP.bareBox);gl.uniform2f(U("R"),cv.width,cv.height);gl.uniform1f(U("ratio"),EP.ratio);gl.uniform1f(U("grow"),g<1?.05+g*.62+.33*g*g:Math.min(1.8,1+(t-5)*.256));gl.uniform1f(U("wE"),c01((t-5.2)/2.2));gl.uniform1f(U("wR"),c01((t-7.5)/2));gl.uniform1f(U("mv"),t>10?1:0);gl.drawArrays(gl.TRIANGLES,0,3)}
 function run(n){const t=(n-t0)/1000;draw(t);if(t<END)raf=requestAnimationFrame(run);else{btn.classList.add("on");document.body.classList.add("open");still_()}}
 // the light follows the mouse, slowly
 const quiet=matchMedia("(prefers-reduced-motion:reduce)");function follow(){if(scrollY>1||document.hidden||quiet.matches||!btn.classList.contains("on")){moving=0;return}draw(END);if(Math.abs(mx-lx)+Math.abs(my-ly)>.002)requestAnimationFrame(follow);else moving=0}function still_(){if(!moving){moving=1;follow()}}addEventListener("visibilitychange",still_);
 addEventListener("pointermove",e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight;if(btn.classList.contains("on")&&scrollY<2)still_()});
 // The painting is painted (peindre.js), differently at every visit. The source is the picture as it lies on this screen, without the black marks that the letters bring later.
-let ART=null,artW=0;const dtex=gl.createTexture();
+let ART=null,artW=0,own_=1;const dtex=gl.createTexture();
 function rain(){const a=cv.width/cv.height,w=a>1,W=w?1400:Math.round(1400*a),H=w?Math.round(1400/a):1400,s=document.createElement("canvas"),x=s.getContext("2d"),m=IM.paint,b=IM.bare,ra=w?1/EP.ratio:EP.ratio,kx=a>ra?1:a/ra,ky=a>ra?ra/a:1,PW=W/kx,PH=H/ky;s.width=W;s.height=H;x.translate((W-PW)/2,(H-PH)/2);
- if(w){x.save();x.translate(0,PH);x.rotate(-Math.PI/2);x.drawImage(m,0,0,PH,PW);x.restore();const[bx,by,bw,bh]=EP.bareBox;x.drawImage(b,bx*PW,by*PH,bw*PW,bh*PH)}else x.drawImage(m,0,0,PW,PH);ART=peindre(s,5.6);artW=a;up_()}
-function up_(){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dtex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,ART.cv);for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);gl.uniform1i(U("daub"),1)}
-function pour(t){if(Math.abs(Math.log(artW*cv.height/cv.width))>.06)rain();if(ART.at(t))up_()}
+ if(w){x.save();x.translate(0,PH);x.rotate(-Math.PI/2);x.drawImage(m,0,0,PH,PW);x.restore();const[bx,by,bw,bh]=EP.bareBox;x.drawImage(b,bx*PW,by*PH,bw*PW,bh*PH)}else x.drawImage(m,0,0,PW,PH);ART?.free?.();let M=null;try{M=main_(s,{end:10.6,few:w?1:.72,hairs:w?84:64})}catch(e){console.warn("main",e.message)}ART=M||peindre(s,5.6);LATE=ART.end-5.6;END=17.2+LATE;own_=M?0:1;artW=a;up_()}
+function up_(){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dtex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,ART.cv);for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);gl.uniform1i(U("daub"),1);gl.uniform1f(U("lit"),1-own_)}
+function pour(t){if(Math.abs(Math.log(artW*cv.height/cv.width))>.06)rain();if(ART.at(t))up_();if(ART.free&&t>LATE+7.2){ART.free();ART.at=()=>false}}
 let first=1;addEventListener("pagehide",()=>{try{sessionStorage.setItem("at",scrollY/innerHeight)}catch(e){}});function start(){const again_=performance.getEntriesByType("navigation")[0]?.type!=="navigate",back=first&&again_&&+sessionStorage.getItem("at"),to=first&&!(back>.1)&&location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1)));sessionStorage.removeItem("at");first=0;
  if(back>.1||to){rain();t0=performance.now()-END*1000;draw(END);cv.style.opacity=0;btn.classList.add("on");document.body.classList.add("open");(document.readyState==="loading"?new Promise(r=>addEventListener("DOMContentLoaded",r)):document.fonts.ready).then(()=>document.fonts.ready).then(()=>{fit();setTimeout(()=>cv.style.opacity="",150);const go=()=>scrollTo(0,to?scrollY+to.getBoundingClientRect().top+(to.id.startsWith("chap")?vh()*.06:0):back*innerHeight);let mine=1;for(const k of["wheel","touchstart","keydown","pointerdown"])addEventListener(k,()=>mine=0,{once:true,passive:true});for(const m of[0,80,200,400,700,1100,1700,2600,4000])setTimeout(()=>{if(mine){go();wake()}},m)});return}
  rain();cancelAnimationFrame(raf);btn.classList.remove("on");document.body.classList.remove("open");scrollTo(0,0);t0=performance.now();raf=requestAnimationFrame(run)}
 size();Promise.all([load("paint",0,"paint"),load("engel",2,"engel"),load("rozier",3,"rozier"),load("zie",5,"zie"),load("bare",6,"bare"),load("strips",7,"strips")]).then(()=>{
  stex=gl.createTexture();gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,stex);frame();for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);gl.uniform1i(U("strokes"),4);
- rain();draw(3);draw(11.6);draw(13);draw(17);                                               // everything is prepared once before the start, so nothing stutters later
+ rain();draw(3);draw(11.6+LATE);draw(13+LATE);draw(17+LATE);rain();                                               // everything is prepared once before the start, so nothing stutters later
  if(fixed!==null){draw(+fixed);return}
  if(matchMedia("(prefers-reduced-motion:reduce)").matches){t0=-1e9;draw(END);btn.classList.add("on");document.body.classList.add("open")}else start();
  btn.onclick=start;document.body.onclick=e=>{if(e.target.closest("a,button"))return;if(!btn.classList.contains("on"))t0=performance.now()-END*1000}});
