@@ -11,7 +11,7 @@ P.forEach((p,i)=>{const s=document.createElement("section");s.className="place"+
 function size(){way()}
 // his hand (main.js), or strokes without it where a machine cannot do it (peindre.js). Made when one gets there, put away when it is done
 function open_(p){const d=Math.min(devicePixelRatio||1,2),b=p.art.getBoundingClientRect(),s=document.createElement("canvas"),k=Math.min(d,1000/Math.max(b.width,b.height));s.width=Math.round(b.width*k);s.height=Math.round(b.height*k);s.getContext("2d").drawImage(p.im,0,0,s.width,s.height);
- p.T=3.5+p.who.length*1.7;let a=null;try{a=main_(s,{end:p.T,real:p.T*.34,few:.8,hairs:tall()?60:76})}catch(e){console.warn(e.message)}p.pa=a||peindre(s,p.T);const c=p.pa.cv;c.setAttribute("aria-hidden","true");p.cv.replaceWith(c);p.cv=c}
+ p.T=3.5+p.who.length*1.7;let a=null;try{a=main_(s,{brush:false,end:p.T,real:p.T*.30,few:.8,hairs:tall()?60:76})}catch(e){console.warn(e.message)}p.pa=a||peindre(s,p.T);const c=p.pa.cv;c.setAttribute("aria-hidden","true");p.cv.replaceWith(c);p.cv=c}
 // at the second t: the painting as far as it has come, and whoever has come by until then
 function names(p,t){if(!p.pa)open_(p);p.pa.at(t);p.who.forEach((_,j)=>{if(t>=.5+j*1.7)p.b[j].classList.add("on")});if(t>=p.T&&!p.done){p.done=1;p.art.classList.add("all");setTimeout(()=>p.pa.free?.(),300)}}
 // the black line: into every painting from above, out of it below. On the phone it runs down the edge
