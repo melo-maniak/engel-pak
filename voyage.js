@@ -18,13 +18,13 @@ document.addEventListener("click",e=>{if(e.target!==btn||btn.through)return;e.st
 // ---- the wall: four columns, two go up and two go down, only when we scroll. The older paintings come first
 const stage=document.getElementById("stage"),board=document.getElementById("dates"),COLS=[[0,1],[1,-1],[2,-1],[3,1]].map(([c,dir])=>({c,dir,L:[]}));
 WALL.forEach((w,i)=>COLS[[0,2,1,3][i%4]].L.push(w));board.innerHTML=DATES.map(d=>`<div class="date"><b>${d[0]}</b><p>${d[1]}</p></div>`).join("");
-stage.innerHTML=COLS.map(C=>`<div class="col c${C.c}">${C.L.map(w=>`<img src="wall/${w[0]}" width="${w[1]}" height="${w[2]}" alt="" loading="lazy" decoding="sync" style="visibility:hidden">`).join("")}</div>`).join("");
+stage.innerHTML=COLS.map(C=>`<div class="col c${C.c}">${C.L.map(w=>`<img src="${PICS}/${w[0]}" width="${w[1]}" height="${w[2]}" alt="" loading="lazy" decoding="sync" style="visibility:hidden">`).join("")}</div>`).join("");
 COLS.forEach(C=>{C.el=stage.querySelector(".c"+C.c);C.I=[...C.el.children]});const dates=[...board.children];
 function hang(){const W=innerWidth,H=vh();for(const C of COLS){const w=C.el.offsetWidth;let at=0;C.at=C.L.map((p,i)=>{const h=w*p[2]/p[1],c=at+h/2;at+=h+W*.014;C.I[i].h=h;return c})}}
 function wall(y){const H=vh(),on=y>WALL0-.6&&y<WALL1+1.2;stage.style.visibility=board.style.visibility=on?"visible":"hidden";if(!on)return;const u=(y-WALL0-.3)/STEP;
  for(const C of COLS){const A=C.L,n=A.length;let j=0;while(j<n-2&&A[j+1][3]<u)j++;const k=(u-A[j][3])/(A[j+1][3]-A[j][3]||1);let f=C.at[j]+(C.at[j+1]-C.at[j])*k;const last=C.at[n-1];
   if(u<A[0][3])f=C.at[0]+(u-A[0][3])*H*.9;if(u>A[n-1][3])f=last+(u-A[n-1][3])*H*.9;C.I.forEach((m,i)=>{const p=H/2+C.dir*(C.at[i]-f)-m.h/2,near=p<H*1.35&&p+m.h>-H*.35;if(near)m.style.transform=`translate3d(0,${p.toFixed(1)}px,0)`;if(near!==m.near){m.near=near;m.style.visibility=near?"":"hidden"}})}
- dates.forEach((d,i)=>{const p=(i-u)*H*STEP+H*.5;d.style.transform=`translate3d(0,${p.toFixed(1)}px,0)`;d.style.visibility=p>-H*.6&&p<H*1.5?"":"hidden"})}
+ dates.forEach((d,i)=>{const p=(i-u)*H*STEP+H*.5;d.style.transform=`translate3d(0,${p.toFixed(1)}px,0)`;d.style.visibility=p>-H*.6&&p<H*1.5?"":"hidden";if(innerWidth<=760)d.lastElementChild.style.opacity=Math.max(0,Math.min(1,(Math.abs(p/H-.36)-.08)/.05)).toFixed(2)})}   // on a phone the small words step aside while they pass the drop
 
 
 // the drop, its shadow and the wet ink on the paper
@@ -99,7 +99,8 @@ let was=0;function tick(time){awake=0;const y=scrollY/vh(),dt=Math.min(50,time-t
 function wake(){if(!awake)awake=requestAnimationFrame(tick)}
 // E-P has no ground of its own: it looks at what lies behind it and takes the colour that is read best there: black, white, or yellow on a dark page
 const INKS=[["#0d0c0c",13,12,12],["#ffffff",255,255,255],["#ffd95a",255,217,90]],look_=document.createElement("canvas");look_.width=24;look_.height=12;let inkNow=-1;
-function tint(){if(document.hidden||sweeping===1)return;const r=sign.firstElementChild.getBoundingClientRect(),x=look_.getContext("2d");if(!r.width)return;const k=24/r.width,q=12/r.height,L=[],has=new Set;x.setTransform(k,0,0,q,-r.left*k,-r.top*q);x.fillStyle=getComputedStyle(document.documentElement).backgroundColor;x.fillRect(r.left,r.top,r.width,r.height);
+function clear_(){let on=false;if(innerWidth<=760&&!nav.classList.contains("open")){const r=sign.firstElementChild.getBoundingClientRect(),g=document.createRange();for(const e of document.querySelectorAll("#story p,#story h2,#story h3,#story blockquote,#story figcaption,#story .huge,#story .work span")){const b=e.getBoundingClientRect();if(b.bottom<r.top-8||b.top>r.bottom+8||e.closest(".mots"))continue;g.selectNodeContents(e);if([...g.getClientRects()].some(q=>q.right>r.left-10&&q.top<r.bottom+6&&q.bottom>r.top-6)){on=true;break}}}document.body.classList.toggle("words",on)}   // on a phone the sign never rests on words
+function tint(){if(document.hidden||sweeping===1)return;clear_();const r=sign.firstElementChild.getBoundingClientRect(),x=look_.getContext("2d");if(!r.width)return;const k=24/r.width,q=12/r.height,L=[],has=new Set;x.setTransform(k,0,0,q,-r.left*k,-r.top*q);x.fillStyle=getComputedStyle(document.documentElement).backgroundColor;x.fillRect(r.left,r.top,r.width,r.height);
  const pic=e=>{const b=e.getBoundingClientRect();x.drawImage(e,b.left,b.top,b.width,b.height)};if(cv.style.visibility!=="hidden")pic(cv);
  for(const u of[.02,.35,.65,.98])for(const v of[.05,.5,.95])document.elementsFromPoint(r.left+r.width*u,r.top+r.height*v).reverse().forEach(e=>{if(has.has(e)||e===cv||e===document.documentElement||e.closest(".sign"))return;has.add(e);const c=getComputedStyle(e).backgroundColor;if(!/, 0\)$|transparent/.test(c)){const b=e.getBoundingClientRect();x.fillStyle=c;x.fillRect(b.left,b.top,b.width,b.height)}if(e.tagName==="IMG"&&e.complete&&e.naturalWidth||e.tagName==="CANVAS"&&e.width)pic(e)});
  let d;try{d=x.getImageData(0,0,24,12).data}catch(e){return}
