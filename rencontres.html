@@ -1,0 +1,15 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"><link rel="icon" href="ui/icon.png"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Les rencontres (essai)</title>
+<style>
+@font-face{font-family:Jost;src:url(Jost.ttf);font-weight:100 900}@font-face{font-family:Abril;src:url(Abril.ttf)}
+*{box-sizing:border-box}html,body{margin:0;background:#fbfbfa;color:#0d0c0c;overflow-x:clip}body{font:400 clamp(.98rem,.92rem + .35vw,1.25rem)/1.45 Jost,sans-serif}
+#all{position:relative}#line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.place{position:relative;min-height:112vh;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:clamp(60px,9vw,170px);padding:8vh clamp(40px,9vw,170px)}.place.left{grid-template-columns:auto minmax(0,1fr)}.place.left .art{order:-1}
+.art{position:relative;z-index:2;background:#fbfbfa;height:min(76vh,54vw);aspect-ratio:var(--r)}.art canvas{position:absolute;left:-9%;top:-9%;width:118%;height:118%}.art img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.6s}.art.all img{opacity:1}
+.head h2{font:400 clamp(2.5rem,5.6vw,5.4rem)/.92 Abril,serif;letter-spacing:-.02em;margin:0;text-wrap:balance}.head .y{margin:.7em 0 .4em;font-weight:500}.head p{margin:0;max-width:30ch}
+.who{list-style:none;margin:5vh 0 0;padding:0;display:grid;gap:clamp(13px,2vh,22px)}.one{opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .5s}.one.on{opacity:1;transform:none}.one b{font-weight:600}.one span{display:block;font-size:.88em;line-height:1.35;max-width:36ch}
+.start{height:70vh;display:grid;align-content:end;padding:0 clamp(24px,9vw,170px) 6vh}.start h1{font:400 clamp(2.9rem,9vw,8.6rem)/.9 Abril,serif;margin:0;letter-spacing:-.02em}.start p{max-width:31ch;margin:1.4em 0 0}
+@media(max-width:760px){.place,.place.left{display:block;min-height:0;padding:9vh 26px 9vh 52px}.art{width:min(100%,46vh);height:auto;margin:26px 0 30px}.head h2{font-size:2.3rem}.who{margin:0;gap:13px}.one b{font-size:1rem}.one span{font-size:.85rem}.start{padding-left:52px}}
+@media(prefers-reduced-motion:reduce){.one,.art img{transition:none}}
+</style></head><body><div id="all"><svg id="line" aria-hidden="true"></svg>
+<header class="start"><h1>Les rencontres</h1><p>Cinq lieux, et ceux qu’il y a croisés. Chacun a laissé une touche.</p></header></div>
+<script src="rencontres.js?v=01021307"></script></body></html>

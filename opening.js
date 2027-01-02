@@ -1,5 +1,5 @@
 const FS=`precision highp float;
-uniform vec2 R;uniform float grow,wE,wR,mv,ratio;uniform float marks,near,zoom,tilt,tm,tw;uniform vec4 blobs[120],air[30];uniform float landed,flying;uniform vec2 light;uniform vec4 bareBox,box;uniform sampler2D bare,paint,tmap,engel,rozier,strokes;
+uniform vec2 R;uniform float grow,wE,wR,mv,ratio;uniform float marks,near,zoom,tilt,tm,tw;uniform vec4 hand;uniform sampler2D daub;uniform vec2 light;uniform vec4 bareBox,box;uniform sampler2D bare,paint,tmap,engel,rozier,strokes;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float word(sampler2D s,vec2 p,vec2 o,vec2 z,float w){vec2 u=(p-o)/z;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return 0.;vec4 c=texture2D(s,u);
@@ -11,16 +11,6 @@ vec2 lie_(vec2 u){return R.x>R.y?vec2(1.-u.y,u.x):u;}
 vec3 pt(vec2 u){bool w=R.x>R.y;vec3 c=texture2D(paint,w?vec2(1.-u.y,u.x):u).rgb;if(seen>=1.)return c;
  vec2 b=((w?u:vec2(u.y,1.-u.x))-bareBox.xy)/bareBox.zw;return b.x>0.&&b.y>0.&&b.x<1.&&b.y<1.?mix(texture2D(bare,b).rgb,c,seen):c;}
 float lum(vec2 u){return dot(pt(u),vec3(.3,.59,.11));}
-// drops, each with its own place, moment and size: how deep we are in the ink, which way its edge lies, how wide its round rim is
-float ball(float w){return (.008+.25*w)*(R.x>R.y?1.:.62);}
-void drops(vec2 q,float a,out float d,out vec2 g,out float E,out vec2 S){d=-9.;S=vec2(0.);g=vec2(0.);E=.01;
- float big_=a>1.?1.:.62;
- for(int i=0;i<120;i++){if(float(i)>=landed)break;vec4 o=blobs[i];float u=o.z,f=float(i),few=step(o.w,0.),k=.07*big_,h1=fract(sin(o.x*91.7+o.y*47.3)*437.5),h2=fract(h1*57.31);if(few>.5){h1=.5;h2=.3;}o.w=abs(o.w);k*=clamp(o.w*9.,.16,1.);vec2 c=o.xy*vec2(a,1.),v=q-c;if(few<.5){v.y-=.030*big_*(1.-exp(-u*4.));v.y*=v.y>0.?1.-(.10+.26*h2)*smoothstep(0.,1.6,u):1.;float t_=(h1-.5)*2.6+1.57;vec2 ax=vec2(cos(t_),sin(t_));v+=ax*dot(v,ax)*(-.30*h2);}
-  float l=length(v)+1e-4,fast=1.-exp(-u*(9.+9.*h2)),r=mix(mix(ball(o.w)*.8,o.w*big_,fast*.66+.34*(1.-exp(-u*(.7+.9*h1)))),o.w*big_*(1.-exp(-u*8.)),few)*(1.+.20*exp(-u*(3.+3.*h1))*sin(u*(10.+9.*h2)))+.016*u*(1.-few*.8);if(l>r*1.95+k*1.5){d=max(d,r-l);continue;}
-  float far_=smoothstep(.25,1.,l/max(r,.001)),warp=1.;if(few<.5){vec2 z=q*(3.+.16/max(o.w,.02))+h1*40.;v+=(vec2(n(z),n(z+19.))-.5)*r*.62;l=length(v)+1e-4;}float arm=smoothstep(.52,.95,n(v/l*(1.5+1.5*h2)+h1*61.))*(.10+.75*h1*h1)*smoothstep(.015,.10,o.w)*exp(-u*1.5)*(1.-few);
-  float th=atan(v.y,v.x),soft=.15*h1*sin(th*2.+h2*40.)+.13*h2*sin(th*3.+h1*70.)+.05*sin(th*5.+h1*31.+1.3*sin(th+h2*50.))*smoothstep(.02,.08,o.w);l*=1.+soft*far_*(.45+.55*smoothstep(0.,.9,u))*(1.-few*.6);l/=1.+arm*far_*far_;
-  float b=r-l,w=clamp(.5+.5*(b-d)/k,0.,1.);d=mix(d,b,w)+k*w*(1.-w);g=mix(g,-v/length(v+1e-5),w);E=mix(E,clamp(r*.8,.004,.062),w);S=mix(S,(c-q)*.86*(1.-smoothstep(.15,2.1,u)),w);}
- d+=.8*pow(clamp((tm-4.3)/3.3,0.,1.),3.);}
 // the light of the drop: a white room with tall windows (the same as in voyage.js)
 vec3 wetlight(vec2 f){f*=min(1.,.985/max(length(f),1e-4));vec3 N=vec3(f,sqrt(max(0.,1.-dot(f,f)))),r=2.*N.z*N-vec3(0.,0.,1.);float F=.035+.965*pow(1.-N.z,5.),win=0.;
  for(int i=0;i<3;i++){float b=float(i)*2.1+.5;vec3 W=vec3(sin(b),-.42,cos(b)),X=vec3(cos(b),0.,-sin(b));float z=dot(r,W);vec2 p=vec2(dot(r,X),r.y+.42)/max(z,.05);win+=step(.05,z)*smoothstep(.34,.18,abs(p.x))*smoothstep(.66,.44,abs(p.y));}
@@ -41,24 +31,23 @@ void main(){
  vec2 r1=mat2(.8,.6,-.6,.8)*px;                                          // no weave, no squares: only a fine grain, turned out of the pixel grid
  canvas=vec3(.984,.984,.980)+(n(r1*.62)+n(r1.yx*.31+7.)-1.)*.007;
  {
- float D=1.,E=.06;vec2 G=vec2(0.),S=vec2(0.);if(tm<8.)drops(q,a,D,G,E,S);S*=1.-smoothstep(5.6,6.9,tm);float rim=pow(1.-clamp(D/E,0.,1.),1.5);wet=1.;float calm_=smoothstep(4.8,10.5,tm);
- vec2 roll=vec2(n(q*6.+tw*.5),n(q*6.+vec2(4.,-tw*.45)))-.5,flow=(vec2(n(q*3.2+tw*.28),n(q*3.2+vec2(7.,-tw*.24)))-.5)*mix(.13,0.,calm_)*exp(-clamp(D,0.,.8)*2.);      // the surface rolls, the colours still swim
- bend_=-G*rim*.97+roll*.62*wet*(1.-rim);c=pt(pu+(S+flow+G*rim*.06)/vec2(a,1.)*k);
- shine=clamp(rim*1.3,0.,1.)*.85+.05*(1.-calm_);float clear=mix(smoothstep(-.01,.17,D),1.,calm_);c=mix(vec3(.010,.009,.011)+c*(.46+.46*c),c,clear);                                                            // dark ink at the rim, the painting inside it
- on=smoothstep(-.0012,.0012,D);shade=exp(-max(-D,0.)*85.)*(1.-on);}}
+ c=pt(pu);if(tm<8.){                          // touch by touch: daub holds what his brush has laid down (r: covered, g: how high the paint stands)
+ vec2 e=max(vec2(1.),R/1280.)*1.5/R;vec4 m=texture2D(daub,uv);vec2 up_=vec2(texture2D(daub,uv+vec2(e.x,0.)).g-texture2D(daub,uv-vec2(e.x,0.)).g,texture2D(daub,uv+vec2(0.,e.y)).g-texture2D(daub,uv-vec2(0.,e.y)).g);
+ float fill=smoothstep(0.,.22,(tm-5.35)/1.2*1.25-n(q*7.)*.6-n(q*26.)*.35);wet=(1.-smoothstep(5.6,7.8,tm))*(1.-fill);                       // the last bare spots between the touches close by themselves
+ on=max(smoothstep(.30,.62,m.r),fill);s=up_*wet;fresh=1.;hair=1.;bend_=clamp(-up_*1.5,-.92,.92);shine=wet*.55*smoothstep(.10,.5,length(up_));
+ shade=texture2D(daub,uv-vec2(.0022/a,.0034)).r*(1.-on)*wet*1.5;}}}
  // relief: the ridges of the paint, near and wide, and the thick edge of a fresh stroke
  vec2 o1=k/R*1.6,o2=k/R*6.;
  vec2 b1=vec2(lum(pu+vec2(o1.x,0.))-lum(pu-vec2(o1.x,0.)),lum(pu+vec2(0.,o1.y))-lum(pu-vec2(0.,o1.y)));
  vec2 b2=vec2(lum(pu+vec2(o2.x,0.))-lum(pu-vec2(o2.x,0.)),lum(pu+vec2(0.,o2.y))-lum(pu-vec2(0.,o2.y)));
- vec2 slope=b1*1.5+b2*.55;slope/=1.+length(slope)*1.6;slope+=-d*edge*.9+s*hair*fresh*.7;
+ vec2 slope=b1*1.5+b2*.55;slope/=1.+length(slope)*1.6;slope+=-d*edge*.9-s*hair*fresh*1.1;
  vec2 L=light-uv;L.x*=a;vec3 l3=normalize(vec3(L*1.1,.62)),N3=normalize(vec3(-slope,1.)),h3=normalize(l3+vec3(0.,0.,1.));
  float dif=dot(N3,l3)-l3.z,spec=pow(max(dot(N3,h3),0.),42.)-pow(h3.z,42.);
  dif=dif>0.?dif*.55:dif*.42;c*=1.+dif;c+=vec3(1.,.97,.9)*max(spec,0.)*.20;
  if(shine>0.)c=1.-(1.-min(c,1.))*(1.-min(wetlight(bend_)*shine,.8));
  vec3 col=mix(canvas*(1.-shade*.17),c,on);
- for(int i=0;i<30;i++){if(float(i)>=flying)break;vec4 o=air[i];float z=o.z;float left_=z*.95;vec2 to=o.xy*vec2(a,1.),at_=to-vec2((fract(sin(o.x*91.7+o.y*47.3)*437.5)-.62)*.34*left_,1.85*left_-.50*left_*left_),sh_=to+vec2(.006,.010);z=clamp(left_/.34,0.,1.);float r=ball(o.w)*1.05,h1=fract(sin(o.x*91.7+o.y*47.3)*437.5);
-  float l=length(q-sh_);col*=1.-.30*(1.-z)*(1.-z)*(1.-smoothstep(r*.2,r*1.25,l));
-  vec2 v=(q-at_)/r;if(dot(v,v)>5.)continue;float sw=(.05+.11*h1)*sin(left_*(17.+14.*h1)+h1*40.);v*=vec2(1.-sw,1.+sw);v.x+=v.y*(h1-.62)*.34;v.y*=v.y>0.?1.:mix(.62,.92,fract(h1*57.31));v.x*=1.+.16*smoothstep(0.,-1.,v.y);v*=1.+(n(v/(length(v)+1e-4)*1.1+h1*31.+left_*2.6)-.5)*.34;float m=length(v),e=1.5/(r*R.y);if(m<1.+e){float in_=clamp(m,0.,1.);vec3 b=pt(pu+(to-q+v*.045*(1.+in_*in_))/vec2(a,1.)*k);b=mix(b*b*.75+b*.25,vec3(.014,.012,.015),.80*pow(in_,5.));col=mix(col,b*(.80+.35*(1.-in_))+wetlight(v)*1.15,1.-smoothstep(1.-e,1.+e,m));}}                               // a stroke throws a small shadow on the canvas
+ // only the shadow of the brush is seen: wide hairs and the handle, sharper and darker the nearer it comes
+ if(hand.w>0.){vec2 v=q-hand.xy;v=mat2(.814,.581,-.581,.814)*v;float soft=hand.w*(.10+.55*hand.z),b=length(v/vec2(.62,.95))-hand.w*.72,st=max(abs(v.x)-hand.w*.10,max(v.y,-v.y-hand.w*6.5));col*=1.-(.34-.20*hand.z)*(1.-smoothstep(-soft,soft,min(b,st)));}
  // the name, in his hand. Units: pixels of the drawing of 1930
  p=(p-vec2(353.,82.))/near+vec2(353.,82.);
  vec2 Z=vec2(366.,170.);
@@ -160,21 +149,25 @@ function letters(t){T=[];const open=(t-12.8)/2.7;
 // seconds: painting 0-5, ENGEL 5.2-7.4, ROZIER 7.5-9.5, silence, two brushes, from the last R and from the O, cover E i Z, meet and rise into the painting 10.1-12.4, the last R comes closer 11.5-13, ROR opens to PAK 12.8-15.5, the bar of the A 15.2-16
 const trip={near:1,zoom:1,tilt:0};
 let t0=0,raf=0,lx=.22,ly=.12,mx=.22,my=.12,moving=0;const END=17.2,fixed=new URLSearchParams(location.search).get("t");
-function draw(t){gl.uniform1f(U("tm"),t);gl.uniform1f(U("tw"),fixed!==null?t:Math.max(t,(performance.now()-t0)/1000%5000));if(t>=8)gl.uniform1f(U("flying"),0);if(t<8)pour(t);t=Math.max(0,t-1);for(const k in trip)gl.uniform1f(U(k),trip[k]);gl.uniform2f(U("light"),lx,ly);lx+=(mx-lx)*.07;ly+=(my-ly)*.07;const g=c01(t/5);if(t>10&&trip.near<=1)letters(t);gl.uniform1f(U("marks"),t>12.7||cv.width<cv.height?1:0);gl.uniform4fv(U("bareBox"),EP.bareBox);gl.uniform2f(U("R"),cv.width,cv.height);gl.uniform1f(U("ratio"),EP.ratio);gl.uniform1f(U("grow"),g<1?.05+g*.62+.33*g*g:Math.min(1.8,1+(t-5)*.256));gl.uniform1f(U("wE"),c01((t-5.2)/2.2));gl.uniform1f(U("wR"),c01((t-7.5)/2));gl.uniform1f(U("mv"),t>10?1:0);gl.drawArrays(gl.TRIANGLES,0,3)}
+function draw(t){gl.uniform1f(U("tm"),t);gl.uniform1f(U("tw"),fixed!==null?t:Math.max(t,(performance.now()-t0)/1000%5000));if(t>=8)gl.uniform4f(U("hand"),0,0,1,0);if(t<8)pour(t);t=Math.max(0,t-1);for(const k in trip)gl.uniform1f(U(k),trip[k]);gl.uniform2f(U("light"),lx,ly);lx+=(mx-lx)*.07;ly+=(my-ly)*.07;const g=c01(t/5);if(t>10&&trip.near<=1)letters(t);gl.uniform1f(U("marks"),t>12.7||cv.width<cv.height?1:0);gl.uniform4fv(U("bareBox"),EP.bareBox);gl.uniform2f(U("R"),cv.width,cv.height);gl.uniform1f(U("ratio"),EP.ratio);gl.uniform1f(U("grow"),g<1?.05+g*.62+.33*g*g:Math.min(1.8,1+(t-5)*.256));gl.uniform1f(U("wE"),c01((t-5.2)/2.2));gl.uniform1f(U("wR"),c01((t-7.5)/2));gl.uniform1f(U("mv"),t>10?1:0);gl.drawArrays(gl.TRIANGLES,0,3)}
 function run(n){const t=(n-t0)/1000;draw(t);if(t<END)raf=requestAnimationFrame(run);else{btn.classList.add("on");document.body.classList.add("open");still_()}}
 // the light follows the mouse, slowly
 const quiet=matchMedia("(prefers-reduced-motion:reduce)");function follow(){if(scrollY>1||document.hidden||quiet.matches||!btn.classList.contains("on")){moving=0;return}draw(END);if(Math.abs(mx-lx)+Math.abs(my-ly)>.002)requestAnimationFrame(follow);else moving=0}function still_(){if(!moving){moving=1;follow()}}addEventListener("visibilitychange",still_);
 addEventListener("pointermove",e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight;if(btn.classList.contains("on")&&scrollY<2)still_()});
-// the drops fall somewhere else at every visit: first large ones all over the canvas, then more and more small ones where it is still white. Each throws out droplets
-let DROPS=[];const FALL=.95;
-function rain(){const a=cv.width/cv.height,k=a>1?1:.62,R=Math.random,P=[],G=[],nx=a>1?44:22,ny=a>1?25:46;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)G.push([(i+.5)/nx,(j+.5)/ny]);let white=G,i=0;
- const fall=(c,t,w)=>{P.push({x:c[0],y:c[1],t,w});const r=w*k*1.02;white=white.filter(q=>Math.hypot((q[0]-c[0])*a,q[1]-c[1])>r)};
- for(;i<9;i++){let best=null,far=-1;for(let j=0;j<(i?10:1);j++){const c=[R(),R()],m=Math.min(9,...P.map(o=>Math.hypot((o.x-c[0])*a,o.y-c[1])-o.w*k*.7));if(m>far){far=m;best=c}}fall(best,i?1.25+i*.15+R()*R()*.7:.98,i?.035+.27*Math.pow(R(),1.5):.25)}
- const many=74,ph=R()*6.28,gust=t=>t+.17*Math.sin(t*5.2+ph)+.35*Math.pow(R(),4);for(i=0;i<many;i++){const q=white.length?white[Math.floor(R()*white.length)]:[R(),R()];fall([q[0]+(R()-.5)/nx,q[1]+(R()-.5)/ny],gust(1.3+3.5*Math.pow((i+R())/many,.78)),R()<.42?.008+.022*R():.03+.17*Math.pow(R(),2))}
- const big=[...P].filter(o=>o.w>.045),all=big.reduce((q,o)=>q+o.w,0);for(const o of big){o.g=R()*6.283;o.open=.35+R()*R()*2.8}
- for(i=0;i<36;i++){let z=R()*all,n=0;while(n<big.length-1&&(z-=big[n].w)>0)n++;const o=big[n],g=o.g+(R()+R()-1)*o.open,e=-Math.log(1-R()*.93),d=o.w*k*(.95+.42*e);P.push({x:o.x+Math.cos(g)*d/a,y:o.y+Math.sin(g)*d,t:o.t+.01+R()*.05,w:Math.max(.0035,(.006+o.w*.20*Math.pow(R(),2.2))/(1+.35*e)),from:o,v:6+R()*8})}
- for(const o of P)o.f=FALL*(1.22-.9*Math.min(.3,o.w))*(.86+.3*R());DROPS=P.sort((p,q)=>p.t-q.t)}
-function pour(t){const L=[],A=[];for(const o of DROPS){const u=t-o.t;if(u>0){const f=o.from?1-Math.exp(-u*o.v):1;L.push(o.from?mix(o.from.x,o.x,f):o.x,o.from?mix(o.from.y,o.y,f):o.y,u,o.from?-o.w:o.w)}else if(u>-o.f&&!o.from&&A.length<120)A.push(o.x,o.y,-u/o.f,o.w)}gl.uniform1f(U("landed"),L.length/4);gl.uniform1f(U("flying"),A.length/4);if(L.length)gl.uniform4fv(U("blobs"),L);if(A.length)gl.uniform4fv(U("air"),A)}
+// The painting comes the way he sets his touches in the film of 1958: the wide brush upright, pressed until the hairs spread, a short pull, lifted; a few close together, then a leap.
+// The first ones slowly, then quicker and quicker. Somewhere else at every visit.
+let TOUCH=[],HAND=null,laid=0,lastT=-1;const daub=document.createElement("canvas"),dx=daub.getContext("2d",{willReadFrequently:false}),dtex=gl.createTexture();
+function rain(){const a=cv.width/cv.height,R=Math.random,nx=a>1?8:5,ny=Math.max(4,Math.round(nx/a)),G=[];for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)G.push([(i+.5+(R()-.5)*.5)/nx,(j+.5+(R()-.5)*.5)/ny]);
+ daub.width=a>1?1280:Math.round(1280*a);daub.height=a>1?Math.round(1280/a):1280;TOUCH=[];let left=G,at=[.3+.4*R(),.3+.4*R()],u=0;
+ while(left.length){left.sort((p,q)=>Math.hypot((p[0]-at[0])*a,p[1]-at[1])-Math.hypot((q[0]-at[0])*a,q[1]-at[1]));const n=Math.min(left.length,3+(R()*3|0)),turn=(R()-.5)*1.5;for(const q of left.splice(0,n))TOUCH.push({x:q[0],y:q[1],w:(.60+.16*R())*(a>1?a/nx:1/ny*.86),a:turn+(R()-.5)*.5,s:R()*1e9|0,leap:0});TOUCH[TOUCH.length-n].leap=1;if(left.length)at=left[R()*left.length|0]}
+ const gap=TOUCH.map((o,k)=>mix(1,.17,Math.pow(k/TOUCH.length,.42))*(o.leap?1.5:1)*(.85+.3*R())),all=gap.reduce((p,q)=>p+q,0);TOUCH.forEach((o,k)=>{u+=gap[k]*5.0/all;o.t=u+.25});
+ laid=0;lastT=-1;dx.fillStyle="#000";dx.fillRect(0,0,daub.width,daub.height);up_()}
+function up_(){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dtex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,daub);for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);gl.uniform1i(U("daub"),1)}
+// one touch, e = how much of its pull is done: blunt where it came down, loose dry hairs where it leaves, every hair with its own height
+function lay(o,e){let z=o.s;const rr=(p,q)=>{z=z+0x6D2B79F5|0;let t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return p+(q-p)*((t^t>>>14)>>>0)/4294967296},H=daub.height,r=o.w*H,n=44,bow=rr(-.16,.16),L=rr(1.15,1.6);dx.save();dx.translate(o.x*daub.width,o.y*H);dx.rotate(o.a);dx.lineCap="round";
+ for(let i=0;i<=n;i++){const u=i/n*2-1,k=Math.sqrt(Math.max(0,1-Math.pow(Math.abs(u),3.2))),X=u*r*.86,y0=-r*(.64*k+rr(0,.07)),len=r*L*(.55+.45*k)*rr(.8,1.14),w=r*rr(.045,.085),g=rr(70,255)|0,dry=rr(0,1)<.05;if(dry)continue;const y1=y0+len*(.22+.78*e);dx.strokeStyle=`rgb(255,${g},0)`;dx.lineWidth=w;dx.beginPath();dx.moveTo(X,y0);dx.quadraticCurveTo(X+bow*r*.5*e,(y0+y1)/2,X*(1+.06*e)+bow*r*e,y1);dx.stroke()}dx.restore()}
+function pour(t){let fresh=0;if(Math.abs(Math.log(daub.width/daub.height*cv.height/cv.width))>.06)rain();if(t<lastT){laid=0;fresh=1;dx.fillStyle="#000";dx.fillRect(0,0,daub.width,daub.height)}lastT=t;const PULL=.20;for(let k=laid;k<TOUCH.length&&TOUCH[k].t<=t;k++){const e=c01((t-TOUCH[k].t)/PULL);lay(TOUCH[k],1-(1-e)*(1-e));fresh=1;if(e>=1&&k===laid)laid++}if(fresh)up_();
+ const a=cv.width/cv.height,n=TOUCH.findIndex(o=>o.t>t),q=TOUCH[n],o=TOUCH[n-1];if(q){const f=c01(1-(q.t-t)/Math.max(.05,q.t-(o?o.t:q.t-.5))),e=f*f*(3-2*f),p=o||{x:q.x-.2,y:q.y-.1};gl.uniform4f(U("hand"),(mix(p.x,q.x,e)+.02*Math.sin(f*3.14))*a,mix(p.y,q.y,e),Math.sin(f*3.14),q.w*.62)}else gl.uniform4f(U("hand"),0,0,1,0)}
 let first=1;addEventListener("pagehide",()=>{try{sessionStorage.setItem("at",scrollY/innerHeight)}catch(e){}});function start(){const again_=performance.getEntriesByType("navigation")[0]?.type!=="navigate",back=first&&again_&&+sessionStorage.getItem("at"),to=first&&!(back>.1)&&location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1)));sessionStorage.removeItem("at");first=0;
  if(back>.1||to){rain();t0=performance.now()-END*1000;draw(END);cv.style.opacity=0;btn.classList.add("on");document.body.classList.add("open");(document.readyState==="loading"?new Promise(r=>addEventListener("DOMContentLoaded",r)):document.fonts.ready).then(()=>document.fonts.ready).then(()=>{fit();setTimeout(()=>cv.style.opacity="",150);const go=()=>scrollTo(0,to?scrollY+to.getBoundingClientRect().top+(to.id.startsWith("chap")?vh()*.06:0):back*innerHeight);let mine=1;for(const k of["wheel","touchstart","keydown","pointerdown"])addEventListener(k,()=>mine=0,{once:true,passive:true});for(const m of[0,80,200,400,700,1100,1700,2600,4000])setTimeout(()=>{if(mine){go();wake()}},m)});return}
  rain();cancelAnimationFrame(raf);btn.classList.remove("on");document.body.classList.remove("open");scrollTo(0,0);t0=performance.now();raf=requestAnimationFrame(run)}
