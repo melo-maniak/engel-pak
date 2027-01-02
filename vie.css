@@ -55,7 +55,7 @@ dl{margin:0}dl>div{display:grid;grid-template-columns:7.2rem 1fr;gap:1rem;paddin
 .col img,.his,.window{cursor:pointer}
 /* the zigzag: the paintings slide into its corners and stay there */
 .zig.free{position:relative;padding:0}.zig.free .row,.zig.free .row>div{display:contents}.zig.free .work{position:absolute;max-width:none!important;margin:0;opacity:0;transform:translateX(var(--from)) rotate(calc(var(--r)*4));transition:opacity .35s,transform .75s cubic-bezier(.2,.95,.3,1)}.zig.free .work.on{opacity:1;transform:rotate(var(--r))}.zig.free .work.on:hover{transform:rotate(0deg) scale(1.03)}.zig.free .work span{display:none}
-@media(max-width:759px){.zig .work[data-n="48_DSCF1489"] img{box-shadow:0 0 0 12px #0d0c0c}}
+
 @media(prefers-reduced-motion:reduce){.zig.free .work{transition:none}}
 /* the dream: everything floats */
 .dream.free{position:relative;padding:0}.dream.free .row,.dream.free .row>div{display:contents}.dream.free .work,.dream.free .text,.dream.free .says{position:absolute;max-width:none!important;margin:0}.dream.free .text{font-size:clamp(.9rem,1.42vw,1.36rem)}
@@ -147,4 +147,10 @@ footer{margin-top:16vh;font-size:.95rem;line-height:1.5}footer p{max-width:62ch}
  .contact .mail{font-size:1.2rem}.contact .mail a,.contact p>a{display:inline-block;padding:.7em 0}.contact footer,.contact footer p{font-size:.8rem;line-height:1.5}
  .go button{font-size:1.1rem;min-width:44px;min-height:44px}
  #large p{font-size:.86rem}#large button{font-size:.92rem;padding:.9rem .4rem}
+}
+/* phones, 2 Jan 2027 (his word): the same composition and the same effects as on the wide screen */
+@media(max-width:760px){.dream.free,.zig.free{padding:0}.dream.free .text{font-size:.97rem}.dream.free .row+.row,.dream.free .row>div+div,.zig.free .row+.row,.zig.free .row>div+div{margin:0}}
+@media(max-width:760px){
+ .night>div{padding:0 9vw 17vh;gap:9vw}.night .work{flex:none}.night .work img{width:100%}.night>div:not(.solo)>.work{width:calc(50% - 4.5vw)}.night .solo{justify-content:center}.night .solo .work{width:56%;margin:0 auto}
+ .train .work img{height:27vh}.train{bottom:28vh}.hang .n1 .work{width:64%}.hang .row>div{gap:26px}.hang{padding-left:48px;padding-right:30px}.two>.work,.two.flip>.work{width:72%}.band .work img{height:15vh}
 }
